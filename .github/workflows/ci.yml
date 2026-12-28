@@ -81,7 +81,8 @@ jobs:
         # Semgrep stands in for Opengrep, which is not on PyPI. Kept apart from our packages.
         run: |
           pipx install semgrep
-          ln -s "$(command -v semgrep)" "$HOME/.local/bin/opengrep"
+          engine="$(command -v semgrep)"
+          ln -s "$engine" "$(dirname "$engine")/opengrep"
           opengrep --version
 
       - name: Lint (ruff)
