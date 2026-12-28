@@ -8,6 +8,8 @@ version = "0.0.0"
 description = "Checks a Python web project before it goes live: security holes, bugs and slow code, with fixes."
 readme = "README.md"
 requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 dependencies = [
     "bandit>=1.9,<2",
     "haashi>=1.8,<2",
