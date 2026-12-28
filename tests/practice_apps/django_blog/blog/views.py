@@ -6,6 +6,7 @@ import yaml
 from django.db import connection
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
+from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from django.views.decorators.csrf import csrf_exempt
 
@@ -45,6 +46,11 @@ def greeting(request):
     return HttpResponse(mark_safe("<p>Hello " + request.GET["name"] + "</p>"))
 
 
+def title(request):
+    name = request.GET["name"]
+    return HttpResponse(f"<h1>{name}</h1>")
+
+
 @csrf_exempt
 def comment(request):
     return HttpResponse(status=201)
@@ -72,3 +78,11 @@ def safe_archive(request):
     with connection.cursor() as cursor:
         cursor.execute("SELECT * FROM blog_post WHERE year = %s", [request.GET["year"]])
         return JsonResponse({"posts": cursor.fetchall()})
+
+
+def safe_title(request):
+    return HttpResponse(format_html("<h1>{}</h1>", request.GET["name"]))
+
+
+def safe_export(request):
+    return HttpResponse(f"name,{request.GET['name']}", content_type="text/csv")

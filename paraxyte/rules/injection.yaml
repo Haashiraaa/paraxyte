@@ -127,7 +127,32 @@ rules:
       - pattern: html.escape(...)
       - pattern: markupsafe.escape(...)
       - pattern: django.utils.html.escape(...)
+      - pattern: django.utils.html.conditional_escape(...)
+      - pattern: django.utils.html.format_html(...)
+      # templates escape what they are given
+      - pattern: flask.render_template(...)
+      - pattern: django.template.loader.render_to_string(...)
+      - pattern: $TEMPLATE.render(...)
     pattern-sinks:
+      - patterns:
+          - pattern: django.http.HttpResponse($TEXT, ...)
+          - pattern-not: django.http.HttpResponse(..., content_type=$TYPE, ...)
+          - pattern-not: django.http.HttpResponse($CALL(...), ...)
+          - pattern-not: django.http.HttpResponse($CALL(...).$PART, ...)
+          - focus-metavariable: $TEXT
+      # Flask sends returned text as a page. FastAPI sends it as JSON, which is safe.
+      - patterns:
+          - pattern-inside: |
+              from flask import $ANY
+              ...
+          - pattern-inside: |
+              @$APP.$METHOD($PATH, ...)
+              def $VIEW(...): ...
+          - pattern: return $TEXT
+          - metavariable-regex:
+              metavariable: $TEXT
+              regex: '(?s).*<\w'
+          - focus-metavariable: $TEXT
       - pattern: django.utils.safestring.mark_safe(...)
       - pattern: markupsafe.Markup(...)
       - pattern: flask.render_template_string(...)

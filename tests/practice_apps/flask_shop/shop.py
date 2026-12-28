@@ -7,6 +7,7 @@ import subprocess
 
 import requests
 from flask import Flask, redirect, request
+from markupsafe import escape
 
 from models import Product, User
 
@@ -54,6 +55,18 @@ def buyers():
 @app.post("/cart")
 def cart():
     return pickle.loads(request.data)
+
+
+@app.get("/hello")
+def hello():
+    name = request.args["name"]
+    return f"<h1>Hello {name}</h1>"
+
+
+@app.get("/safe-hello")
+def safe_hello():
+    """Written the right way: nothing may be reported here."""
+    return f"<h1>Hello {escape(request.args['name'])}</h1>"
 
 
 @app.get("/invoices/<path:name>")
