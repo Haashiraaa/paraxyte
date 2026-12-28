@@ -45,10 +45,14 @@ class Computer(Sandbox):
             return read_tests(done, command)
 
 
-def clean_env(own_home: Path, root: Path) -> dict[str, str]:
+def clean_env(own: Path, root: Path) -> dict[str, str]:
     """Without the keys that may be set in this terminal, and with an empty home folder."""
     kept = {name: value for name, value in os.environ.items() if name.upper() in KEPT}
-    folders = dict.fromkeys(("HOME", "USERPROFILE", "TMPDIR", "TEMP", "TMP"), str(own_home))
+    own_home, temporary = own / "home", own / "temporary"
+    for folder in (own_home, temporary):
+        folder.mkdir(exist_ok=True)
+    homes = dict.fromkeys(("HOME", "USERPROFILE"), str(own_home))
+    folders = homes | dict.fromkeys(("TMPDIR", "TEMP", "TMP"), str(temporary))
     paths = os.pathsep.join((str(root), str(root / "src")))
     return {**kept, **folders, "PYTHONPATH": paths, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}
 
