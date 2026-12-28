@@ -75,7 +75,11 @@ matches the one in [downloads.toml](paraxyte/programs/downloads.toml). To use a 
 When a scanner is missing or fails, the others still run, and the report says what was not checked.
 
 OSV-Scanner sends the names and versions of the project's packages to osv.dev and deps.dev, both run by Google. Nothing else about your code leaves
-the computer. It needs a list of exact versions, such as `requirements.txt` or a lock file.
+the computer.
+
+Packages are read from `requirements.txt`, a lock file, or the `[project]` table of `pyproject.toml`. When no exact
+version is given, the newest one is checked if it can be worked out. Packages that could not be checked are named in the
+report. Lists in `setup.py`, or made for Poetry without its lock file, cannot be read.
 
 ## What it does not do yet
 
