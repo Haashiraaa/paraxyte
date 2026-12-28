@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "paraxyte"
+version = "0.0.0"
+description = "Checks a Python web project before it goes live: security holes, bugs and slow code, with fixes."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = [
+    "bandit>=1.9,<2",
+    "haashi>=1.8,<2",
+    "jinja2>=3.1,<4",
+    "pydantic>=2.10,<3",
+    "pydantic-settings>=2.6,<3",
+    "ruff>=0.17,<1",
+]
+
+[project.optional-dependencies]
+dev = ["pyright>=1.1", "pytest>=8", "pytest-cov>=6", "pytest-xdist>=3"]
+
+[project.scripts]
+paraxyte = "paraxyte.scripts.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["paraxyte*"]
+
+[tool.setuptools.package-data]
+paraxyte = ["rules/*", "explainers/*.toml", "reporters/templates/*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["tests/practice_app"]     # full of mistakes on purpose
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "C90", "PLR0912", "PLR0915", "ANN", "FA"]
+ignore = ["B008", "E501"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 8
+
+[tool.ruff.lint.pylint]
+max-branches = 8
+max-statements = 25
+
+[tool.ruff.lint.isort]
+required-imports = ["from __future__ import annotations"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/__init__.py" = ["I002"]
+"tests/**" = ["ANN"]
+
+[tool.pyright]
+include = ["paraxyte", "tests"]
+exclude = ["tests/practice_app"]
+pythonVersion = "3.11"
+typeCheckingMode = "standard"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,3 @@
+# Used in place of a .gitleaks.toml in the project being checked, which could switch checks off.
+[extend]
+useDefault = true

@@ -85,3 +85,7 @@ ruff check . && pyright && pytest -q -n auto
 
 The test of our own rules is skipped when `opengrep` is not installed. CI always runs it, with Semgrep, which reads
 the same rules. Releases: [docs/releasing.md](docs/releasing.md).
+
+## License
+
+[Apache-2.0](LICENSE). Copyright 2026 Haashiraaa.

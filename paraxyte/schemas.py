@@ -1,0 +1,111 @@
+"""Shared data types."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import datetime
+from enum import StrEnum
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+
+class Severity(StrEnum):
+    """Most serious first: the order here is the order in the report."""
+
+    CRITICAL = "critical"
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
+
+    @property
+    def rank(self) -> int:
+        return list(Severity).index(self)
+
+
+class Category(StrEnum):
+    SECURITY = "security"
+    BUGS = "bugs"
+    SLOW = "slow code"
+
+
+class Budget(StrEnum):
+    """What the person can spend on fixes."""
+
+    FREE = "free"
+    SOME = "some"
+    FLEXIBLE = "flexible"
+
+
+class NoSettings(BaseModel):
+    """For plug-ins with nothing to set."""
+
+
+class PluginChoice(BaseModel):
+    """A plug-in picked in the settings, with its own settings."""
+
+    name: str
+    settings: dict[str, Any] = Field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class Project:
+    name: str
+    root: Path
+
+
+@dataclass(frozen=True)
+class Finding:
+    """One problem, as one scanner saw it."""
+
+    scanner: str
+    rule: str
+    topic: str              # what it is about; findings on one line with one topic are the same issue
+    title: str
+    severity: Severity
+    category: Category
+    file: str               # relative to the project
+    line: int = 0           # 0 when the problem is in the file as a whole
+    advice: str = ""        # a fix only the scanner can know, such as the version to upgrade to
+    secret: bool = False    # the line holds a secret, so it must never be shown
+
+
+@dataclass(frozen=True)
+class Explanation:
+    problem: str
+    risk: str
+    fix: str
+    example: str = ""
+    paid_option: str = ""   # a stronger fix that costs money, shown only when the budget allows it
+
+
+@dataclass(frozen=True)
+class Issue:
+    """What the report shows: a finding, who else found it, its code and its explanation."""
+
+    finding: Finding
+    found_by: tuple[str, ...]
+    snippet: str
+    explanation: Explanation
+
+
+@dataclass(frozen=True)
+class Skipped:
+    """A check that did not run. The report must say so, or silence would look like a clean result."""
+
+    scanner: str
+    checks: str
+    reason: str
+
+
+@dataclass(frozen=True)
+class Report:
+    project: str
+    checked_at: datetime
+    budget: Budget
+    issues: list[Issue] = field(default_factory=list)
+    skipped: list[Skipped] = field(default_factory=list)
+    ran: list[str] = field(default_factory=list)
+
+    def count(self, severity: Severity) -> int:
+        return sum(issue.finding.severity is severity for issue in self.issues)

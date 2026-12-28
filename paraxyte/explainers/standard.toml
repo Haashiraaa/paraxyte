@@ -1,0 +1,155 @@
+# One table for each topic, plus one for each category, used when a topic has no text of its own.
+# `paid_option` is a stronger fix that costs money. `fix` must always work for free.
+
+[sql-injection]
+problem = "Text is joined into a database query, so the database cannot tell your query from what someone typed."
+risk = "Someone can type database commands into a form or a web address and read, change or delete your data."
+fix = "Pass the values separately, so the database always treats them as plain text."
+example = 'db.execute("SELECT * FROM users WHERE email = ?", (email,))'
+
+[command-injection]
+problem = "Text is joined into a command that the server runs."
+risk = "Someone can add their own command and take over the server."
+fix = "Give the command as a list and leave out shell=True. Check the value against a list of allowed ones first."
+example = 'subprocess.run(["ls", folder], check=True)'
+
+[code-injection]
+problem = "Text is run as Python code."
+risk = "Whoever controls that text can do anything your app can do."
+fix = "Use ast.literal_eval() for simple values, or json.loads() for data."
+example = "value = json.loads(text)"
+
+[path-traversal]
+problem = "The name of the file to open comes from the visitor."
+risk = 'Names such as "../../.env" let someone read files that were never meant to be shared.'
+fix = "Keep the file inside one folder, and refuse anything that ends up outside it."
+example = "return send_from_directory(UPLOADS, name)"
+
+[server-request]
+problem = "The server fetches an address that the visitor chose."
+risk = "Someone can use your server to reach private services, such as your cloud provider's internal pages."
+fix = "Allow only the hosts you expect, and refuse the rest."
+example = "if urlparse(url).hostname not in ALLOWED_HOSTS: abort(400)"
+
+[open-redirect]
+problem = "The page people are sent to comes from the web address."
+risk = "A link that starts with your domain can send people to a fake login page."
+fix = "Only redirect to paths inside your own site, or to addresses on a list."
+
+[debug-mode]
+problem = "Debug mode shows the inside of your app whenever something goes wrong."
+risk = "On a live site it can reveal settings and code, and in Flask it can let visitors run code on the server."
+fix = "Switch it off by default, and turn it on from your own computer's environment."
+example = 'debug = os.environ.get("APP_DEBUG") == "1"'
+
+[secret-in-code]
+problem = "A password or key is written in a file of the project."
+risk = "Everyone who can see the code has it, and it stays in the Git history even after you delete the line."
+fix = "Replace the secret with a new one first, because the old one may already be known. Then read it from the environment, and keep .env out of Git."
+example = 'SECRET_KEY = os.environ["SECRET_KEY"]'
+paid_option = "A secrets manager from your hosting provider stores keys, limits who can read them and can replace them on a schedule."
+
+[env-file]
+problem = "Keys and passwords belong in this file, but only on the computers that need them."
+risk = "If it was ever committed, everyone who can see the code has them, and deleting the file does not remove them from the Git history."
+fix = "Run the command below. If it prints the file's name, replace every secret in it, then run git rm --cached on it and add it to .gitignore."
+example = "git ls-files .env"
+
+[forged-forms]
+problem = "This page accepts forms without checking that they came from your own site."
+risk = "Another website can make a signed-in visitor send a form without knowing it."
+fix = "Remove csrf_exempt. For calls from other servers, check a signature or a token instead."
+
+[open-cors]
+problem = "Every website may call this API, and logins are sent along."
+risk = "A malicious page can read your visitors' private data while they are signed in to your site."
+fix = "List the exact addresses of your own front end."
+example = 'allow_origins=["https://www.example.com"]'
+
+[unsafe-loading]
+problem = "This way of loading data can run code hidden inside it."
+risk = "A file or message from someone else can take over your app."
+fix = "Use JSON for data. For YAML, use yaml.safe_load()."
+example = "data = yaml.safe_load(text)"
+
+[weak-crypto]
+problem = "This way of scrambling data is old and can be broken."
+risk = "If it protects passwords, someone who gets the database can work many of them out."
+fix = "Hash passwords with argon2. For checksums that protect nothing, pass usedforsecurity=False."
+example = "PasswordHasher().hash(password)"
+
+[weak-random]
+problem = "The random module is predictable."
+risk = "Codes, tokens or passwords made with it can be guessed. For games or samples it is fine."
+fix = "Use the secrets module for anything that must not be guessed."
+example = "token = secrets.token_urlsafe(32)"
+
+[no-tls-check]
+problem = "The check that you are talking to the real server is switched off."
+risk = "Someone on the network can read and change what is sent."
+fix = "Remove verify=False. For a private certificate, give its path instead."
+
+[no-timeout]
+problem = "This request can wait forever."
+risk = "When the other service hangs, your app hangs with it, and a few stuck requests can take the site down."
+fix = "Set a timeout."
+example = "requests.get(url, timeout=10)"
+
+[package]
+problem = "The project uses a version of this package with security holes that are publicly known."
+risk = "Attackers look for sites that still run it, because how to attack it is public."
+fix = "Upgrade the package, then run your tests."
+
+[query-in-loop]
+problem = "The query is inside a loop, so 100 items mean 100 trips to the database."
+risk = "The page gets slower with every item you add, and may stop working when many people visit at once."
+fix = "Fetch everything in one query before the loop, then look items up in memory."
+example = "users = {u.id: u for u in User.query.filter(User.id.in_(ids))}"
+paid_option = "After that fix, a cache such as Redis can keep the finished result, so most visits skip the database."
+
+[swallowed-error]
+problem = "Errors here are caught and thrown away."
+risk = "When something breaks, nobody finds out, and you have nothing to look at."
+fix = "Catch only the error you expect, and log it."
+example = 'except ValueError: logger.exception("could not read the order")'
+
+[undefined-name]
+problem = "The code uses a name that does not exist."
+risk = "It stops with an error as soon as this line runs."
+fix = "Import or define the name, or correct its spelling."
+
+[syntax-error]
+problem = "Python cannot read this file."
+risk = "Anything that imports the file fails, and the other checks could not look inside it."
+fix = "Correct the line shown."
+
+[mutable-default]
+problem = "The default value is created once and shared by every call."
+risk = "Data from one visitor can turn up in another visitor's request."
+fix = "Use None as the default, and create the value inside the function."
+example = "def add(item, basket=None): basket = [] if basket is None else basket"
+
+[unused-code]
+problem = "This is never used."
+risk = "It does no harm, but it makes the code harder to follow and can hide a mistake."
+fix = "Remove it."
+
+[slow-pattern]
+problem = "There is a faster way to write this."
+risk = "It only matters on code that runs often or handles a lot of data."
+fix = "Use the form named in the title."
+
+[security]
+problem = "This pattern is often a security hole."
+risk = "How serious it is depends on where the data comes from."
+fix = "Check whether a visitor can influence this line. If so, check or limit the value first."
+
+[bugs]
+problem = "This code probably does not do what it was meant to do."
+risk = "It can give a wrong result or fail in some cases."
+fix = "Read the line with the title in mind, and change it so that the intent is clear."
+
+["slow code"]
+problem = "This code does more work than it needs to."
+risk = "It gets slower as the data grows."
+fix = "Use the form named in the title."
