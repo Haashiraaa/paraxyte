@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0](https://github.com/Haashiraaa/paraxyte/compare/v0.1.0...v0.2.0) (2026-12-28)
+
+
+### Features
+
+* check a project on GitHub ([#3](https://github.com/Haashiraaa/paraxyte/issues/3)) ([be2fbb2](https://github.com/Haashiraaa/paraxyte/commit/be2fbb2d7c7438d3f75a3a525211866f56a856db))
+* check a Python project and report what is wrong ([#1](https://github.com/Haashiraaa/paraxyte/issues/1)) ([8672a57](https://github.com/Haashiraaa/paraxyte/commit/8672a575b1ee15c3aae5c72caea91a6916da8d00))
+
 ## 0.1.0 (2026-12-28)
 
 
