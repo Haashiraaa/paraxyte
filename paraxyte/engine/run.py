@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from datetime import datetime
 
 from paraxyte.engine.merge import merge, secret_lines
@@ -24,14 +25,29 @@ def check(
     timeout: int,
     now: datetime,
 ) -> Report:
-    with ThreadPoolExecutor(max_workers=len(scanners) or 1) as pool:
-        results = list(pool.map(lambda scanner: run_one(scanner, project, timeout), scanners))
-    findings = [found for result in results if isinstance(result, list) for found in result]
+    results = scan_all(project, scanners, timeout)
     return Report(
         project=project.name,
         checked_at=now,
         budget=budget,
-        issues=to_issues(findings, project, explainer),
+        issues=to_issues(results.findings, project, explainer),
+        skipped=results.skipped,
+        ran=results.ran,
+    )
+
+
+@dataclass(frozen=True)
+class Results:
+    findings: list[Finding]
+    skipped: list[Skipped]
+    ran: list[str]
+
+
+def scan_all(project: Project, scanners: Sequence[Scanner], timeout: int) -> Results:
+    with ThreadPoolExecutor(max_workers=len(scanners) or 1) as pool:
+        results = list(pool.map(lambda scanner: run_one(scanner, project, timeout), scanners))
+    return Results(
+        findings=[found for result in results if isinstance(result, list) for found in result],
         skipped=[result for result in results if isinstance(result, Skipped)],
         ran=[s.name for s, result in zip(scanners, results, strict=True) if isinstance(result, list)],
     )

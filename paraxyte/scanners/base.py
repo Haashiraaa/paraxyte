@@ -13,13 +13,9 @@ from pydantic import BaseModel, Field
 from paraxyte.exceptions.errors import ScanFailed, ScannerMissing
 from paraxyte.plugins import Plugin
 from paraxyte.programs.locate import locate
-from paraxyte.schemas import Finding, Project
+from paraxyte.schemas import SKIPPED_FOLDERS, Finding, Project
 
 RULES = Path(__file__).parent.parent / "rules"
-SKIPPED_FOLDERS = (
-    ".git", ".venv", "venv", "env", "node_modules", "__pycache__", ".tox", ".nox",
-    "build", "dist", "site-packages",
-)
 NO_REASONS: Mapping[int, str] = {}
 
 
