@@ -1,0 +1,87 @@
+<img src="docs/images/logo.svg" width="72" alt="">
+
+# Paraxyte
+
+Checks a Python web project before it goes live. It looks for security holes, bugs and slow code, explains each
+one in plain words, and says how to fix it for free. It never changes the project and never runs its code.
+
+```bash
+pip install -e .
+paraxyte check ../shop
+```
+
+You get a summary in the terminal and a full report in the browser. Reports are saved in `~/.paraxyte/reports`,
+outside the project, so they are never committed by accident.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `paraxyte check [folder]` | Checks a project (this folder if you name none) and opens the report |
+| `paraxyte check --budget some` | Also shows fixes that cost money: `free` (default), `some` or `flexible` |
+| `paraxyte check --no-open` | Saves the report without opening the browser |
+| `paraxyte setup tools` | Shows which scanners are ready, and where to get the missing ones |
+
+## What it checks with
+
+| Scanner | Looks for | Installed with Paraxyte |
+|---|---|---|
+| Opengrep, with [our own rules](paraxyte/rules) | Holes and slow queries in Flask, Django and FastAPI apps | No |
+| Bandit | Security holes in Python | Yes |
+| Ruff | Bugs and slow code | Yes |
+| OSV-Scanner | Packages with known security holes | No |
+| Gitleaks | Passwords and keys left in files | No |
+
+When a scanner is missing or fails, the others still run, and the report says what was not checked.
+
+OSV-Scanner sends the names and versions of the project's packages to osv.dev. Nothing else leaves the computer.
+
+## What it does not do yet
+
+- It reads code. It does not attack a running app, look at a server or test how many users it can take.
+- The fixes are ready-written advice. They are not tried out on your code.
+- Folders such as `venv`, `node_modules`, `build` and `dist` are left out. So are `tests` folders, for Bandit and
+  Opengrep, and anything listed in a project's `.gitignore` (Ruff), `.semgrepignore` or `.gitleaksignore`.
+- Lines marked `# nosec`, `# noqa`, `# nosemgrep` or `gitleaks:allow` are not reported.
+
+## Settings
+
+Optional, in `~/.paraxyte/config.toml`. They are never read from the project being checked.
+
+```toml
+budget = "some"
+scan_timeout = 300          # seconds for each scanner
+
+[[scanners]]                # name the ones you want; leave this out to use them all
+name = "gitleaks"
+settings = { program = "/opt/gitleaks/gitleaks" }
+```
+
+`PARAXYTE_HOME` moves the whole folder.
+
+## How it is built
+
+A small core and four kinds of plug-ins. The core (`paraxyte/engine/`) never knows which plug-in it talks to.
+
+| Kind | Job | Folder |
+|---|---|---|
+| source | Gets the project | `paraxyte/sources/` |
+| scanner | Finds problems | `paraxyte/scanners/` |
+| explainer | Says what a problem means and how to fix it | `paraxyte/explainers/` |
+| reporter | Shows the report | `paraxyte/reporters/` |
+
+To add one, write a file in the kind's folder, with a class that sets `name` and writes the one method its
+`base.py` asks for. Then import it in that folder's `__init__.py`.
+
+The mistakes in `tests/practice_app` are there on purpose. A new rule needs a new mistake there, and a line for it
+in `expected.toml`.
+
+## Working on it
+
+```bash
+pip install -e ".[dev]"
+ruff check . && pyright && pytest -q -n auto
+```
+
+The test of our own rules is skipped when `opengrep` is not installed. CI always runs it, with Semgrep, which reads
+the same rules. Releases: [docs/releasing.md](docs/releasing.md).
