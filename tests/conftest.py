@@ -1,4 +1,4 @@
-"""Shared fixtures. No test uses the internet or the real home folder."""
+"""Shared fixtures. No test uses the real home folder, and only the Docker ones use the internet."""
 from __future__ import annotations
 
 import shutil
@@ -10,7 +10,7 @@ import pytest
 from paraxyte.config.settings import get_settings
 from paraxyte.schemas import Project
 
-PRACTICE_APP = Path(__file__).parent / "practice_app"
+PRACTICE_APP = Path(__file__).parent / "practice_apps" / "flask_shop"
 
 
 @pytest.fixture(autouse=True)

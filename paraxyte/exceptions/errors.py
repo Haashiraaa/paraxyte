@@ -30,6 +30,20 @@ class ScanFailed(ParaxyteError, RuntimeError):
     """A scanner ran but gave no result that can be trusted."""
 
 
+class SandboxMissing(ParaxyteError, FileNotFoundError):
+    """There is no sandbox to run a project's tests in."""
+
+    __str__ = Exception.__str__
+
+
+class SandboxFailed(ParaxyteError, RuntimeError):
+    """The sandbox could not be made ready for a project."""
+
+
+class ChangeRefused(ParaxyteError, ValueError):
+    """A change to a project cannot be applied as it is written."""
+
+
 class SettingsError(ParaxyteError, ValueError):
     """The settings file has a mistake in it."""
 

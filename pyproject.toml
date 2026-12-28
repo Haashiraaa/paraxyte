@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "paraxyte"
-version = "0.4.0"
+version = "0.5.0"
 description = "Checks a Python web project before it goes live: security holes, bugs and slow code, with fixes."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -36,7 +36,7 @@ paraxyte = ["rules/*", "programs/*.toml", "explainers/*.toml", "reporters/templa
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-extend-exclude = ["tests/practice_app"]     # full of mistakes on purpose
+extend-exclude = ["tests/practice_apps"]     # full of mistakes on purpose
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "C90", "PLR0912", "PLR0915", "ANN", "FA"]
@@ -58,7 +58,7 @@ required-imports = ["from __future__ import annotations"]
 
 [tool.pyright]
 include = ["paraxyte", "tests"]
-exclude = ["tests/practice_app"]
+exclude = ["tests/practice_apps"]
 pythonVersion = "3.11"
 typeCheckingMode = "standard"
 

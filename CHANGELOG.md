@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/Haashiraaa/paraxyte/compare/v0.4.0...v0.5.0) (2026-12-28)
+
+
+### Features
+
+* find holes in Django and FastAPI projects ([#9](https://github.com/Haashiraaa/paraxyte/issues/9)) ([4a9e75b](https://github.com/Haashiraaa/paraxyte/commit/4a9e75b55647472f3945e309cbff9a6a26ec1889))
+
 ## [0.4.0](https://github.com/Haashiraaa/paraxyte/compare/v0.3.0...v0.4.0) (2026-12-28)
 
 

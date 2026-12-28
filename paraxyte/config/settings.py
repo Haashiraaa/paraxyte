@@ -37,6 +37,7 @@ class Settings(BaseSettings):
     # when several find the same problem, the wording of the first one here is used
     scanners: list[PluginChoice] = _choices("opengrep", "bandit", "ruff", "osv", "gitleaks")
     explainer: PluginChoice = PluginChoice(name="standard")
+    sandbox: PluginChoice = PluginChoice(name="docker")
     reporters: list[PluginChoice] = _choices("terminal", "browser")
     github_token: SecretStr | None = Field(default=None, description="read-only, see .env.example")
     scan_timeout: int = Field(default=300, ge=10, le=3600, description="seconds for each scanner")

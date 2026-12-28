@@ -4,8 +4,8 @@ from __future__ import annotations
 import sys
 from typing import Any
 
-from paraxyte.scanners.base import RULES, SKIPPED_FOLDERS, Scanner, relative, run_json
-from paraxyte.schemas import Category, Finding, Project, Severity
+from paraxyte.scanners.base import RULES, Scanner, relative, run_json
+from paraxyte.schemas import SKIPPED_FOLDERS, Category, Finding, Project, Severity
 
 # asserts, and the mere import or use of subprocess and pickle: true of most projects, and rarely a problem
 NOT_HELPFUL = "B101,B403,B404,B603,B607,B110,B112"
@@ -16,6 +16,7 @@ TOPICS = {
     "B506": "unsafe-loading", "B307": "code-injection", "B102": "code-injection",
     "B602": "command-injection", "B605": "command-injection", "B608": "sql-injection",
     "B324": "weak-crypto", "B303": "weak-crypto", "B311": "weak-random",
+    "B308": "page-injection", "B703": "page-injection",
     "B501": "no-tls-check", "B113": "no-timeout",
 }
 

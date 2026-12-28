@@ -3,8 +3,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from paraxyte.scanners.base import RULES, SKIPPED_FOLDERS, Scanner, relative, run_json
-from paraxyte.schemas import Category, Finding, Project, Severity
+from paraxyte.scanners.base import RULES, Scanner, relative, run_json
+from paraxyte.schemas import SKIPPED_FOLDERS, Category, Finding, Project, Severity
 
 
 class Opengrep(Scanner):
