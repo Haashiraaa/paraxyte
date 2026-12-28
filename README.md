@@ -84,15 +84,21 @@ not to.
 Ask Claude to fix something "and test it with Paraxyte". Claude writes the fix, and Paraxyte tries it on a copy:
 
 1. It scans the project before and after the change. Is the problem gone, and is there anything new?
-2. It runs the project's own tests on both copies, in [Docker](https://docs.docker.com/get-docker/). They have no
-   internet, none of your settings or keys, and only the copy's files. `.env` files are left out of it.
+2. It runs the project's own tests on both copies. `.env` files are left out of them.
 
-A fix is only said to work when all of that went well. Without Docker, or without tests in the project, Claude is told
-that the app may be broken. Your project stays as it is until you tell Claude to change it.
+A fix is only said to work when all of that went well. When the tests did not run, or the project has none, Claude
+is told that the app may be broken. Your project stays as it is until you tell Claude to change it.
+
+**Docker is optional.** Only step 2 uses it, and everything else in Paraxyte works without it. Choose where tests run:
+
+| Command | Where tests run |
+|---|---|
+| `paraxyte setup sandbox docker` | The default. In [Docker](https://docs.docker.com/get-docker/), with no internet and none of your files or keys |
+| `paraxyte setup sandbox computer` | On your computer, in a temporary folder. No Docker needed, but the tests can reach your files and the internet, so only use it for projects you trust |
 
 Tests are found when they run with `pytest` or `python manage.py test`, and need no database server. Packages come from
-`requirements.txt`, `requirements-dev.txt` and the like, or `pyproject.toml`. Docker downloads them once, and keeps them
-in an image named `paraxyte-tests` for the next time.
+`requirements.txt`, `requirements-dev.txt` and the like, or `pyproject.toml`. They are downloaded once and kept for the
+next time, in a Docker image named `paraxyte-tests` or in `~/.paraxyte/tests`.
 
 ## What it checks with
 
@@ -154,7 +160,7 @@ A small core and six kinds of plug-ins. The terminal command and the Claude conn
 | source | Gets the project | `paraxyte/sources/` |
 | probe | Looks at a running server | `paraxyte/probes/` |
 | scanner | Finds problems | `paraxyte/scanners/` |
-| sandbox | Runs a project's own tests, sealed off | `paraxyte/sandboxes/` |
+| sandbox | Runs a project's own tests on a copy | `paraxyte/sandboxes/` |
 | explainer | Says what a problem means and how to fix it | `paraxyte/explainers/` |
 | reporter | Shows the report | `paraxyte/reporters/` |
 
