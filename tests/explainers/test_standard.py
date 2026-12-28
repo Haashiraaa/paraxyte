@@ -15,7 +15,8 @@ def test_every_text_is_complete(topic: str):
 
 
 def test_every_topic_a_scanner_uses_has_a_text():
-    used = {*bandit.TOPICS.values(), *ruff.TOPICS.values(), "slow-pattern", "env-file", "package"}
+    used = {*bandit.TOPICS.values(), *ruff.TOPICS.values(), "slow-pattern", "env-file", "package",
+            "unchecked-package"}
     assert used <= load_texts().keys()
 
 

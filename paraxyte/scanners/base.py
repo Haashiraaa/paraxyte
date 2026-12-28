@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import subprocess
 from abc import abstractmethod
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from pathlib import Path, PurePosixPath
 from typing import Any, ClassVar
 
@@ -20,7 +20,6 @@ SKIPPED_FOLDERS = (
     ".git", ".venv", "venv", "env", "node_modules", "__pycache__", ".tox", ".nox",
     "build", "dist", "site-packages",
 )
-NO_REASONS: Mapping[int, str] = {}
 
 
 class ScannerSettings(BaseModel):
@@ -53,11 +52,8 @@ def run_json(
     cwd: Path,
     timeout: int,
     ok: Sequence[int] = (0,),
-    known: Mapping[int, str] = NO_REASONS,
 ) -> Any:  # noqa: ANN401
-    """Runs a scanner and reads its JSON. An unexpected exit code is a failure, never a clean result.
-
-    `known` gives the reason in plain words for exit codes whose meaning is known."""
+    """Runs a scanner and reads its JSON. An unexpected exit code is a failure, never a clean result."""
     try:
         done = subprocess.run(
             command,
@@ -71,8 +67,7 @@ def run_json(
     except subprocess.TimeoutExpired:
         raise ScanFailed(f"it took longer than {timeout} seconds") from None
     if done.returncode not in ok:
-        unknown = f"it stopped with code {done.returncode}: {last_line(done.stderr)}"
-        raise ScanFailed(known.get(done.returncode, unknown))
+        raise ScanFailed(f"it stopped with code {done.returncode}: {last_line(done.stderr)}")
     try:
         return json.loads(done.stdout)
     except json.JSONDecodeError:

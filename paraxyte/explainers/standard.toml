@@ -100,6 +100,12 @@ problem = "The project uses a version of this package with security holes that a
 risk = "Attackers look for sites that still run it, because how to attack it is public."
 fix = "Upgrade the package, then run your tests."
 
+[unchecked-package]
+problem = "The project does not say which exact version of these packages it uses, so they could not be looked up."
+risk = "One of them may have a security hole that everyone knows about. Each install can also bring other versions."
+fix = "Save the exact versions you use to a file, commit it, and check the project again."
+example = "pip freeze > requirements.txt     # or, with uv: uv lock"
+
 [query-in-loop]
 problem = "The query is inside a loop, so 100 items mean 100 trips to the database."
 risk = "The page gets slower with every item you add, and may stop working when many people visit at once."
