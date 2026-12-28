@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/Haashiraaa/paraxyte/compare/v0.6.0...v0.6.1) (2026-12-28)
+
+
+### Documentation
+
+* give the logo its new colors ([#11](https://github.com/Haashiraaa/paraxyte/issues/11)) ([f3d3de5](https://github.com/Haashiraaa/paraxyte/commit/f3d3de57d6761c01850aaac919c9d2edd68dda51))
+
 ## [0.6.0](https://github.com/Haashiraaa/paraxyte/compare/v0.5.0...v0.6.0) (2026-12-28)
 
 
