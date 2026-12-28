@@ -76,8 +76,8 @@ def check_site(address: str, budget: Budget | None = None) -> dict[str, Any]:
 def try_fix(folder: str, changes: list[Change]) -> dict[str, Any]:
     """Tries changes on a copy of a project, and says if the problem is gone and the project's tests still pass.
 
-    The project itself is not changed. Its tests run in Docker without internet. The first time can take
-    several minutes. Put all the changes that belong to one fix in one call."""
+    The project itself is not changed. Its tests run in Docker without internet, or on this computer if the
+    person chose that. The first time can take several minutes. Put all the changes that belong to one fix in one call."""
     need_full_path(folder)
     with plain_errors():
         settings = get_settings()
