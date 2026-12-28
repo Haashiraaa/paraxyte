@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.2](https://github.com/Haashiraaa/paraxyte/compare/v0.6.1...v0.6.2) (2026-12-28)
+
+
+### Bug fixes
+
+* check packages listed in pyproject.toml ([#12](https://github.com/Haashiraaa/paraxyte/issues/12)) ([dbd55b7](https://github.com/Haashiraaa/paraxyte/commit/dbd55b72dd419a452fe510ee21abe880e6016260))
+
 ## [0.6.1](https://github.com/Haashiraaa/paraxyte/compare/v0.6.0...v0.6.1) (2026-12-28)
 
 
