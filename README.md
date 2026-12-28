@@ -135,9 +135,9 @@ A small core and six kinds of plug-ins. The terminal command and the Claude conn
 | Kind | Job | Folder |
 |---|---|---|
 | source | Gets the project | `paraxyte/sources/` |
+| probe | Looks at a running server | `paraxyte/probes/` |
 | scanner | Finds problems | `paraxyte/scanners/` |
 | sandbox | Runs a project's own tests, sealed off | `paraxyte/sandboxes/` |
-| probe | Looks at a running server | `paraxyte/probes/` |
 | explainer | Says what a problem means and how to fix it | `paraxyte/explainers/` |
 | reporter | Shows the report | `paraxyte/reporters/` |
 
