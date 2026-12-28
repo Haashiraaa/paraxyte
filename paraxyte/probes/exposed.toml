@@ -1,0 +1,95 @@
+# Addresses that must not work. A page only counts when its text matches `looks_like`, because many sites
+# answer every address with their home page. `looks_like` is a regular expression.
+
+[[path]]
+path = "/.env"
+title = "Anyone can download the .env file"
+topic = "exposed-secrets"
+severity = "critical"
+looks_like = '\A\s*(#[^\n]*\n\s*)*(export\s+)?[A-Za-z_][A-Za-z0-9_]*\s*='
+
+[[path]]
+path = "/.git/HEAD"
+title = "Anyone can download the code and its history"
+topic = "exposed-code"
+severity = "critical"
+looks_like = '\A(ref: refs/|[0-9a-f]{40}\s*\Z)'
+
+[[path]]
+path = "/settings.py"
+title = "Anyone can read settings.py"
+topic = "exposed-code"
+severity = "critical"
+looks_like = '(?m)^(import|from) \w+|^[A-Z_]+ = '
+
+[[path]]
+path = "/config.py"
+title = "Anyone can read config.py"
+topic = "exposed-code"
+severity = "critical"
+looks_like = '(?m)^(import|from) \w+|^[A-Z_]+ = '
+
+[[path]]
+path = "/app.py"
+title = "Anyone can read app.py"
+topic = "exposed-code"
+severity = "high"
+looks_like = '(?m)^(import|from) \w+'
+
+[[path]]
+path = "/docker-compose.yml"
+title = "Anyone can read docker-compose.yml"
+topic = "exposed-code"
+severity = "high"
+looks_like = '(?m)^services:'
+
+[[path]]
+path = "/db.sqlite3"
+title = "Anyone can download the database"
+topic = "exposed-data"
+severity = "critical"
+looks_like = '\ASQLite format 3'
+
+[[path]]
+path = "/backup.sql"
+title = "Anyone can download a copy of the database"
+topic = "exposed-data"
+severity = "critical"
+looks_like = 'CREATE TABLE|INSERT INTO|database dump'
+
+[[path]]
+path = "/dump.sql"
+title = "Anyone can download a copy of the database"
+topic = "exposed-data"
+severity = "critical"
+looks_like = 'CREATE TABLE|INSERT INTO|database dump'
+
+[[path]]
+path = "/console"
+title = "Anyone can open Flask's debug console and run code"
+topic = "debug-page"
+severity = "critical"
+looks_like = '__debugger__|<title>Console // Werkzeug'
+status = [200, 400]
+
+[[path]]
+path = "/paraxyte-page-that-does-not-exist"
+title = "Error pages show the inside of the app"
+topic = "debug-page"
+severity = "high"
+looks_like = 'DEBUG = True|__debugger__|Traceback \(most recent call last\)'
+status = [404, 500]
+
+[[path]]
+path = "/server-status"
+title = "Anyone can see who is visiting, on Apache's status page"
+topic = "exposed-data"
+severity = "medium"
+looks_like = 'Apache Server Status'
+
+[[path]]
+path = "/openapi.json"
+title = "Anyone can read the list of everything the API can do"
+topic = "open-api-list"
+severity = "low"
+looks_like = '"openapi"\s*:'

@@ -112,6 +112,99 @@ risk = "One of them may have a security hole that everyone knows about. Each ins
 fix = "Save the exact versions you use to a file, commit it, and check the project again."
 example = "pip freeze > requirements.txt     # or, with uv: uv lock"
 
+[no-encryption]
+problem = "Everything between your visitors and the server can be read on the way."
+risk = "Anyone on the same Wi-Fi can read passwords, take over logins and change the page."
+fix = "Get a free certificate from Let's Encrypt. Caddy does it by itself, and Certbot does it for Nginx and Apache."
+example = "certbot --nginx -d shop.com"
+
+[bad-certificate]
+problem = "The certificate does not prove that this is really your site."
+risk = "Visitors see a full-page warning and leave, or learn to click such warnings away."
+fix = "Get a new free certificate from Let's Encrypt for the exact name people type, and let it renew by itself."
+example = "certbot --nginx -d shop.com -d www.shop.com"
+
+[certificate-ends-soon]
+problem = "The certificate has not been renewed, and will stop working soon."
+risk = "From that day, every visitor gets a full-page warning instead of your site."
+fix = "Renew it now, then find out why it did not happen by itself."
+example = "certbot renew --dry-run"
+
+[old-encryption]
+problem = "The server still accepts versions of encryption from before 2008, which have known weaknesses."
+risk = "Someone between a visitor and the server may be able to read what is sent."
+fix = "Only allow TLS 1.2 and 1.3. Every browser from the last ten years has them."
+example = "ssl_protocols TLSv1.2 TLSv1.3;     # Nginx"
+
+[unencrypted-visits]
+problem = "People who type the address without https:// stay on a version of the site that is not encrypted."
+risk = "Anyone on the same Wi-Fi can read what they send, passwords included."
+fix = "Send every visitor on to the https:// address."
+example = "return 301 https://$host$request_uri;     # Nginx"
+
+[no-hsts]
+problem = "The first visit can still start without encryption, because browsers were not told to always use it."
+risk = "Someone on the same network can catch that first visit and show a fake site."
+fix = "Send the Strict-Transport-Security header. Start with a short time, as browsers will hold you to it."
+example = 'Strict-Transport-Security: max-age=86400     # Django: SECURE_HSTS_SECONDS = 86400'
+
+[no-content-policy]
+problem = "The site does not tell browsers which scripts are its own."
+risk = "If someone ever gets their own script onto a page, browsers will run it."
+fix = "Send a Content-Security-Policy header. Begin with the report-only version, to see what it would block."
+example = "Content-Security-Policy: default-src 'self'"
+
+[can-be-framed]
+problem = "Any other site can show yours inside a hidden frame."
+risk = "People can be tricked into clicking your buttons, such as Delete or Pay, while they think they click something else."
+fix = "Send a header that forbids it. Django does this by itself when XFrameOptionsMiddleware is on."
+example = "X-Frame-Options: DENY"
+
+[type-guessing]
+problem = "Browsers may decide for themselves what kind of file they got."
+risk = "A picture that someone uploads could be run as a script."
+fix = "Send this header with every answer. Django's SecurityMiddleware does it by itself."
+example = "X-Content-Type-Options: nosniff"
+
+[version-shown]
+problem = "Each answer says exactly which program and version the server runs."
+risk = "When a hole in that version becomes known, your site is easy to find."
+fix = "Switch the version off in the server's settings."
+example = "server_tokens off;     # Nginx"
+
+[weak-cookie]
+problem = "The cookie is missing a setting that keeps it away from others. Secure keeps it off unencrypted connections, and HttpOnly keeps scripts from reading it."
+risk = "Someone who gets hold of a login cookie is signed in as that person."
+fix = "Set both when you make the cookie. Django and Flask have settings for their own cookies."
+example = "SESSION_COOKIE_SECURE = True     # Django and Flask"
+
+[exposed-secrets]
+problem = "The file with your passwords and keys can be opened by anyone who knows its usual name."
+risk = "Automated visitors look for this file on every site, all day. Treat what is in it as stolen."
+fix = "Replace every password and key in it today. Then move the file out of the folder that the server shares."
+
+[exposed-code]
+problem = "Files that belong to the inside of the app can be opened by anyone."
+risk = "They show how the app works and often hold passwords, also ones you removed long ago."
+fix = "Share only the folder with your static files, never the project folder. Then replace every password that was in the code."
+
+[exposed-data]
+problem = "Private data can be opened by anyone who knows its usual name."
+risk = "Everything in it may already be copied, such as names, emails and passwords of your users."
+fix = "Take it off the server now, or block its address. Keep copies of the database outside the folder that the server shares."
+
+[debug-page]
+problem = "The site runs in debug mode, which must be off when it goes live."
+risk = "Visitors can see code and settings, and in Flask they may be able to run their own code on the server."
+fix = "Switch debug mode off, and start the app with a real server such as Gunicorn or Uvicorn."
+example = "DEBUG = False     # Django"
+
+[open-api-list]
+problem = "FastAPI shows a page about the whole API to everyone, unless you switch it off."
+risk = "It is fine for a public API. For a private one, it shows strangers where to try."
+fix = "If the API is only for your own site, switch the page off."
+example = "app = FastAPI(openapi_url=None)"
+
 [query-in-loop]
 problem = "The query is inside a loop, so 100 items mean 100 trips to the database."
 risk = "The page gets slower with every item you add, and may stop working when many people visit at once."

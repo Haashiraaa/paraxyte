@@ -31,7 +31,7 @@ paraxyte = "paraxyte.scripts.cli:main"
 include = ["paraxyte*"]
 
 [tool.setuptools.package-data]
-paraxyte = ["rules/*", "programs/*.toml", "explainers/*.toml", "reporters/templates/*"]
+paraxyte = ["rules/*", "programs/*.toml", "explainers/*.toml", "probes/*.toml", "reporters/templates/*"]
 
 [tool.ruff]
 line-length = 100
