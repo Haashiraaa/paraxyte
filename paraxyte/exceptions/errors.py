@@ -34,6 +34,14 @@ class ScanFailed(ParaxyteError, RuntimeError):
     """A scanner ran but gave no result that can be trusted."""
 
 
+class ServerError(ParaxyteError, ConnectionError):
+    """The server to check cannot be reached, or is not the one that was asked for."""
+
+
+class ProofMissing(ParaxyteError, PermissionError):
+    """Nobody has shown that the server belongs to the person checking it."""
+
+
 class SandboxMissing(ParaxyteError, FileNotFoundError):
     """There is no sandbox to run a project's tests in."""
 

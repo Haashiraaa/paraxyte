@@ -1,20 +1,24 @@
-"""The core: takes a project, runs the scanners on it and turns what they find into one report.
+"""The core: takes a project or a server, runs the checks on it and turns what they find into one report.
 
-It never knows which source, scanner, explainer or reporter it is talking to."""
+It never knows which source, scanner, probe, explainer or reporter it is talking to."""
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any
 
 from paraxyte.engine.merge import merge, secret_lines
 from paraxyte.engine.snippets import read_snippet
 from paraxyte.exceptions.errors import ParaxyteError
 from paraxyte.explainers.base import Explainer
 from paraxyte.logger import report_error
+from paraxyte.probes.base import Probe
 from paraxyte.scanners.base import Scanner
-from paraxyte.schemas import Budget, Finding, Issue, Project, Report, Skipped
+from paraxyte.schemas import Budget, Finding, Issue, Project, Report, Server, Skipped
+
+Checker = Scanner | Probe
 
 
 def check(
@@ -36,6 +40,26 @@ def check(
     )
 
 
+def check_server(
+    server: Server,
+    probes: Sequence[Probe],
+    explainer: Explainer,
+    budget: Budget,
+    timeout: int,
+    now: datetime,
+) -> Report:
+    results = run_all(probes, lambda probe: probe.look(server, timeout))
+    return Report(
+        project=server.url.split("://")[1],
+        checked_at=now,
+        budget=budget,
+        issues=[to_issue(found, by, "", explainer) for found, by in merge(results.findings)],
+        skipped=results.skipped,
+        ran=results.ran,
+        live=True,
+    )
+
+
 @dataclass(frozen=True)
 class Results:
     findings: list[Finding]
@@ -44,25 +68,29 @@ class Results:
 
 
 def scan_all(project: Project, scanners: Sequence[Scanner], timeout: int) -> Results:
-    with ThreadPoolExecutor(max_workers=len(scanners) or 1) as pool:
-        results = list(pool.map(lambda scanner: run_one(scanner, project, timeout), scanners))
+    return run_all(scanners, lambda scanner: scanner.scan(project, timeout))
+
+
+def run_all(checkers: Sequence[Checker], look: Callable[[Any], list[Finding]]) -> Results:
+    with ThreadPoolExecutor(max_workers=len(checkers) or 1) as pool:
+        results = list(pool.map(lambda checker: run_one(checker, look), checkers))
     return Results(
         findings=[found for result in results if isinstance(result, list) for found in result],
         skipped=[result for result in results if isinstance(result, Skipped)],
-        ran=[s.name for s, result in zip(scanners, results, strict=True) if isinstance(result, list)],
+        ran=[c.name for c, result in zip(checkers, results, strict=True) if isinstance(result, list)],
     )
 
 
-def run_one(scanner: Scanner, project: Project, timeout: int) -> list[Finding] | Skipped:
+def run_one(checker: Checker, look: Callable[[Any], list[Finding]]) -> list[Finding] | Skipped:
     """One broken scanner must not stop the others, but the report has to say that it did not run."""
     try:
-        return scanner.scan(project, timeout)
+        return look(checker)
     except ParaxyteError as exc:
         reason = str(exc)
     except Exception as exc:
-        report_error(f"{scanner.name} failed", exc, context=f"scanning with {scanner.name}")
+        report_error(f"{checker.name} failed", exc, context=f"scanning with {checker.name}")
         reason = "it failed unexpectedly. The details are in Paraxyte's error log."
-    return Skipped(scanner.name, scanner.checks, reason)
+    return Skipped(checker.name, checker.checks, reason)
 
 
 def to_issues(findings: list[Finding], project: Project, explainer: Explainer) -> list[Issue]:

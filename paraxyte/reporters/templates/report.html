@@ -63,7 +63,7 @@
           <h3>How to fix it, for free</h3><p>{{ text.fix }}</p>
           {% if text.example %}<pre><code>{{ text.example }}</code></pre>{% endif %}
           {% if show_paid and text.paid_option %}<h3>If you can spend some money</h3><p>{{ text.paid_option }}</p>{% endif %}
-          <p class="quiet">Found by {{ issue.found_by | join(" and ") }}, rule {{ finding.rule }}. This fix has not been tested on your code.</p>
+          <p class="quiet">Found by {{ issue.found_by | join(" and ") }}, rule {{ finding.rule }}. This fix has not been tested on your {{ "server" if report.live else "code" }}.</p>
         </div>
       </details>
       {% endfor %}
@@ -72,8 +72,7 @@
   {% endif %}
 
   <footer class="quiet">
-    {% if report.ran %}Checks that ran: {{ report.ran | join(", ") }}. {% endif %}These checks read the code. They do not
-    attack the running app or look at the server, so a clean report is not proof that a system is safe.
+    {% if report.ran %}Checks that ran: {{ report.ran | join(", ") }}. {% endif %}{{ limits(report) }}
   </footer>
 </main>
 </body>

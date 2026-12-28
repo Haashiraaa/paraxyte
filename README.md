@@ -5,8 +5,8 @@
 
 # Paraxyte
 
-Checks a Python web project before it goes live. It looks for security holes, bugs and slow code, explains each
-one in plain words, and says how to fix it for free. It never changes the project. Checking
+Checks a Python web project before it goes live, and the server it runs on. It looks for security holes, bugs and
+slow code, explains each one in plain words, and says how to fix it for free. It never changes the project. Checking
 it never runs its code.
 
 ```bash
@@ -26,8 +26,10 @@ outside the project, so they are never committed by accident.
 | `paraxyte check --github` | Lets you pick one of your GitHub repositories and a budget, and checks it |
 | `paraxyte check --github owner/name` | Checks that repository: any public one, or a private one of yours |
 | `paraxyte setup github` | Connects to GitHub, for the list and for private repositories, see below |
+| `paraxyte check --server shop.com` | Looks at a running site from the outside, see below |
 | `paraxyte check --budget some` | Also shows fixes that cost money: `free` (default), `some` or `flexible` |
 | `paraxyte check --no-open` | Saves the report without opening the browser |
+| `paraxyte setup server shop.com` | Shows how to prove that a site is yours |
 | `paraxyte setup claude` | Connects Paraxyte to Claude, see below |
 | `paraxyte setup tools` | Shows which scanners are ready, and downloads the missing ones |
 
@@ -50,6 +52,23 @@ branch is checked.
 
 The browser way can only read. What a token can do is up to you, so give it no more than that. Both are saved in
 `~/.paraxyte/.env`, which only you can open, and are sent to nobody but GitHub.
+
+## A running site
+
+`paraxyte check --server shop.com` looks at a site the way a visitor could. It never tries to break in, sends no forms
+and changes nothing. On your own computer, use an address like `http://localhost:8000`.
+
+| Check | Looks for |
+|---|---|
+| encryption | No encryption, a bad or ending certificate, TLS 1.0 and 1.1, pages that also work without `https://` |
+| headers | Missing browser protections, cookies without `Secure` or `HttpOnly`, version numbers |
+| exposed | `.env`, `.git`, database files and debug pages that [anyone can open](paraxyte/probes/exposed.toml) |
+
+The last one asks for private files by name, so it only runs on a site that you have shown to be yours.
+`paraxyte setup server shop.com` gives you a line to put on the site. The other two only open the home page. What is in
+an exposed file is never shown or saved. Your own computer needs no proof.
+
+Only the home page's headers and cookies are looked at, and no list of known holes in server programs is used yet.
 
 ## With Claude
 
@@ -100,7 +119,7 @@ report. Lists in `setup.py`, or made for Poetry without its lock file, cannot be
 
 ## What it does not do yet
 
-- It reads code. It does not attack a running app, look at a server or test how many users it can take.
+- It reads code. It does not attack a running app, break into a server or test how many users it can take.
 - The fixes in a report are ready-written advice. Only the ones you try through Claude are tested on your code.
 - Folders such as `venv`, `node_modules`, `build` and `dist` are left out. So are `tests` folders, for Bandit and
   Opengrep, and anything listed in a project's `.gitignore` (Ruff) or `.gitleaksignore`.
@@ -127,12 +146,13 @@ Secrets go in `.env` in the same folder, see [.env.example](.env.example). `PARA
 
 ## How it is built
 
-A small core and five kinds of plug-ins. The terminal command and the Claude connector
+A small core and six kinds of plug-ins. The terminal command and the Claude connector
 (`paraxyte/connector/`) both start a check through `paraxyte/app.py`. The core (`paraxyte/engine/`) never knows which plug-in it talks to.
 
 | Kind | Job | Folder |
 |---|---|---|
 | source | Gets the project | `paraxyte/sources/` |
+| probe | Looks at a running server | `paraxyte/probes/` |
 | scanner | Finds problems | `paraxyte/scanners/` |
 | sandbox | Runs a project's own tests, sealed off | `paraxyte/sandboxes/` |
 | explainer | Says what a problem means and how to fix it | `paraxyte/explainers/` |
