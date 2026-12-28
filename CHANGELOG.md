@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/Haashiraaa/paraxyte/compare/v0.2.0...v0.3.0) (2026-12-28)
+
+
+### Features
+
+* let Claude check a project ([#5](https://github.com/Haashiraaa/paraxyte/issues/5)) ([30e23bf](https://github.com/Haashiraaa/paraxyte/commit/30e23bf4a1d125ca141093f306da2fa39cdf531a))
+
 ## [0.2.0](https://github.com/Haashiraaa/paraxyte/compare/v0.1.0...v0.2.0) (2026-12-28)
 
 
