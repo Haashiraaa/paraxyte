@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/Haashiraaa/paraxyte/compare/v0.3.0...v0.4.0) (2026-12-28)
+
+
+### Features
+
+* download the missing scanners with one command ([#6](https://github.com/Haashiraaa/paraxyte/issues/6)) ([276b03c](https://github.com/Haashiraaa/paraxyte/commit/276b03c9f6f1e5137e43ce680d49201b11c84273))
+
 ## [0.3.0](https://github.com/Haashiraaa/paraxyte/compare/v0.2.0...v0.3.0) (2026-12-28)
 
 
