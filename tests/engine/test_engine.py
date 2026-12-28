@@ -8,10 +8,10 @@ import pytest
 import paraxyte.explainers  # noqa: F401
 from paraxyte.engine.merge import merge
 from paraxyte.engine.run import check
-from paraxyte.engine.snippets import read_snippet
+from paraxyte.engine.snippets import HIDDEN, read_shape, read_snippet
 from paraxyte.explainers.base import Explainer
 from paraxyte.scanners.base import Scanner
-from paraxyte.schemas import Budget, Project, Report, Severity
+from paraxyte.schemas import Budget, CodeLine, Project, Report, Severity
 from tests.fakes import FINDING, Crashes, Fails, Finds, finding
 
 
@@ -54,3 +54,16 @@ def test_snippet_of_a_missing_line_or_file(tmp_path: Path):
     assert read_snippet(tmp_path, FINDING, set()) == "x = 1"
     assert read_snippet(tmp_path, finding(line=9), set()) == ""
     assert read_snippet(tmp_path, finding(file="gone.py"), set()) == ""
+
+
+def test_the_shape_of_a_file_holds_no_text_and_hides_secrets(tmp_path: Path):
+    (tmp_path / "app.py").write_text('key = "hunter2"\n\n    x = 1\n')
+    shape = read_shape(tmp_path, "app.py", {("app.py", 1)})
+    assert shape == [HIDDEN, CodeLine(0, 0), CodeLine(4, 5)]
+    assert read_shape(tmp_path, "../app.py", set()) == []
+
+
+def test_a_report_has_the_shape_of_each_file_with_an_issue(tmp_path: Path):
+    (tmp_path / "app.py").write_text("x = 1\n")
+    (tmp_path / "fine.py").write_text("x = 1\n")
+    assert report(tmp_path, Finds()).shapes == {"app.py": [CodeLine(0, 5)]}

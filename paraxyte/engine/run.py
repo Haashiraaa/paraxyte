@@ -10,13 +10,13 @@ from datetime import datetime
 from typing import Any
 
 from paraxyte.engine.merge import merge, secret_lines
-from paraxyte.engine.snippets import read_snippet
+from paraxyte.engine.snippets import read_shape, read_snippet
 from paraxyte.exceptions.errors import ParaxyteError
 from paraxyte.explainers.base import Explainer
 from paraxyte.logger import report_error
 from paraxyte.probes.base import Probe
 from paraxyte.scanners.base import Scanner
-from paraxyte.schemas import Budget, Finding, Issue, Project, Report, Server, Skipped
+from paraxyte.schemas import Budget, CodeLine, Finding, Issue, Project, Report, Server, Skipped
 
 Checker = Scanner | Probe
 
@@ -37,6 +37,7 @@ def check(
         issues=to_issues(results.findings, project, explainer),
         skipped=results.skipped,
         ran=results.ran,
+        shapes=to_shapes(results.findings, project),
     )
 
 
@@ -99,6 +100,11 @@ def to_issues(findings: list[Finding], project: Project, explainer: Explainer) -
         to_issue(finding, found_by, read_snippet(project.root, finding, hidden), explainer)
         for finding, found_by in merge(findings)
     ]
+
+
+def to_shapes(findings: list[Finding], project: Project) -> dict[str, list[CodeLine]]:
+    hidden = secret_lines(findings)
+    return {file: read_shape(project.root, file, hidden) for file in {f.file for f in findings}}
 
 
 def to_issue(

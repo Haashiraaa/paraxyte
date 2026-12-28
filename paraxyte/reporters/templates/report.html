@@ -4,32 +4,94 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
 {# no scripts and no outside requests: nothing in a project's code can run here or call out #}
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:">
 <title>{{ report.project }}: Paraxyte report</title>
-<style>{% include "report.css" %}
+<style>
+@font-face { font-family: "Exo 2"; font-weight: 100 900; src: url(data:font/woff2;base64,{{ font("exo-2") }}) format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; src: url(data:font/woff2;base64,{{ font("jetbrains-mono") }}) format("woff2"); }
+{% include "report.css" %}
+{# without scripts, the address picks the issue: #issue-3 shows everything marked pick-3 #}
+{% for issue in report.issues %}
+#issue-{{ loop.index }}:target ~ * .pick-{{ loop.index }} { display: block; }
+#issue-{{ loop.index }}:target ~ * .row-{{ loop.index }} { background: var(--lit); }
+{% endfor %}
 {% for category in categories %}
-#tab-{{ loop.index }}:checked ~ .issues .issue:not(.kind-{{ loop.index }}) { display: none; }
+#tab-{{ loop.index }}:checked ~ .columns .row:not(.kind-{{ loop.index }}) { display: none; }
 {% endfor %}
 </style>
 </head>
 <body>
 <header class="top">
-  <svg viewBox="0 0 120 100" width="38" height="32" aria-hidden="true">{% include "mark.svg" %}</svg>
-  <span class="word">paraxyte</span>
+  <svg viewBox="0 0 120 100" width="34" height="28" aria-hidden="true">{% include "mark.svg" %}</svg>
+  <span class="word">Paraxyte</span>
 </header>
 <main>
-  <p class="quiet">{{ report.project }}, checked {{ report.checked_at.strftime("%d %B %Y at %H:%M") }}</p>
   <h1>{{ verdict }}</h1>
+  <p class="quiet">{{ report.project }}, checked {{ report.checked_at.strftime("%d %B %Y at %H:%M") }}</p>
+  {% if report.skipped and "did not run" not in verdict %}<p><a href="#skipped">{{ plural(report.skipped | length, "check") }} did not run</a></p>{% endif %}
 
-  <ul class="strip" aria-label="Issues by severity">
-    {% for severity in severities %}
-    <li class="{{ severity.value }}"><strong>{{ report.count(severity) }}</strong> {{ severity.value | capitalize }}</li>
+  {% for issue in report.issues %}<i class="target" id="issue-{{ loop.index }}"></i>{% endfor %}
+  <div class="stage">
+    <div class="scene{% if not report.issues %} empty{% endif %}" aria-hidden="true">
+      <div class="glow"></div>
+      <div class="floor"><div class="sweep"></div></div>
+      {% include "radar.svg" %}
+    </div>
+    <div class="details">
+      {% for issue in report.issues %}
+      {% set finding, text = issue.finding, issue.explanation %}
+      <article class="pick pick-{{ loop.index }}{% if loop.first %} first{% endif %}">
+        <p class="tag {{ finding.severity.value }}">{{ finding.severity.value | capitalize }}, {{ finding.category.value }}</p>
+        <h2>{{ finding.title }}</h2>
+        <p>{{ text.problem }} {{ text.risk }}</p>
+        <div class="code">
+          <span class="quiet">{{ where(finding) }}</span>
+          {% if issue.snippet %}<pre><code>{{ issue.snippet }}</code></pre>{% endif %}
+          {% if finding.secret %}<p class="quiet">The line is not shown, because it holds a secret.</p>{% endif %}
+        </div>
+        <h3>How to fix it, for free</h3>
+        <p>{{ text.fix }}</p>
+        {% if text.example %}<div class="code fix"><span class="quiet">Example</span><pre><code>{{ text.example }}</code></pre></div>{% endif %}
+        {% if show_paid and text.paid_option %}<h3>If you can spend some money</h3><p>{{ text.paid_option }}</p>{% endif %}
+        <p class="quiet">Found by {{ issue.found_by | join(" and ") }}, rule {{ finding.rule }}. This fix has not been tested on your {{ "server" if report.live else "code" }}.</p>
+      </article>
+      {% else %}
+      <p class="clear">The checks that ran found nothing.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if report.issues %}
+  <section class="list" aria-label="All issues">
+    {% if categories | length > 1 %}
+    <input type="radio" name="tab" id="tab-0" checked><label for="tab-0">All {{ report.issues | length }}</label>
+    {% for category in categories %}
+    <input type="radio" name="tab" id="tab-{{ loop.index }}"><label for="tab-{{ loop.index }}">{{ category.value | capitalize }} {{ report.issues | selectattr("finding.category", "equalto", category) | list | length }}</label>
     {% endfor %}
-  </ul>
+    {% endif %}
+    <div class="columns">
+      {% for severity in severities if report.count(severity) %}
+      <section>
+        <h2 class="{{ severity.value }}">
+          <span class="dial"><svg viewBox="0 0 200 200" aria-hidden="true"><path class="track" d="{{ radar.dial(1, 1) }}"/><path d="{{ radar.dial(report.count(severity), report.issues | length) }}"/></svg>{{ report.count(severity) }}</span>
+          <span class="name">{{ severity.value | capitalize }}</span>
+        </h2>
+        {% for issue in report.issues %}
+        {% if issue.finding.severity is sameas severity %}
+        <a class="row row-{{ loop.index }} kind-{{ categories.index(issue.finding.category) + 1 }}{% if loop.first %} first{% endif %}" href="#issue-{{ loop.index }}">{{ issue.finding.title }}<span class="where">{{ where(issue.finding) }}</span></a>
+        {% endif %}
+        {% endfor %}
+      </section>
+      {% endfor %}
+    </div>
+    {% if none in spots %}<p class="quiet">The radar only has room for the first {{ spots | reject("none") | list | length }}.</p>{% endif %}
+  </section>
+  {% endif %}
 
   {% if report.skipped %}
-  <section class="skipped">
+  <section class="skipped" id="skipped">
     <h2>{{ plural(report.skipped | length, "check") }} did not run</h2>
     <p>This report says nothing about these, good or bad.</p>
     <ul>
@@ -37,37 +99,6 @@
       <li><strong>{{ skipped.checks | capitalize }}</strong> ({{ skipped.scanner }}): {{ skipped.reason }}</li>
       {% endfor %}
     </ul>
-  </section>
-  {% endif %}
-
-  {% if report.issues %}
-  <section class="list" aria-label="Issues">
-    <input type="radio" name="tab" id="tab-0" checked><label for="tab-0">All {{ report.issues | length }}</label>
-    {% for category in categories %}
-    <input type="radio" name="tab" id="tab-{{ loop.index }}"><label for="tab-{{ loop.index }}">{{ category.value | capitalize }} {{ report.issues | selectattr("finding.category", "equalto", category) | list | length }}</label>
-    {% endfor %}
-    <div class="issues">
-      {% for issue in report.issues %}
-      {% set finding, text = issue.finding, issue.explanation %}
-      <details class="issue kind-{{ categories.index(finding.category) + 1 }}">
-        <summary>
-          <span class="tag {{ finding.severity.value }}">{{ finding.severity.value | capitalize }}</span>
-          <span class="title">{{ finding.title }}</span>
-          <span class="where">{{ where(finding) }}</span>
-        </summary>
-        <div class="body">
-          {% if issue.snippet %}<pre><code>{{ issue.snippet }}</code></pre>{% endif %}
-          {% if finding.secret %}<p class="quiet">The line is not shown, because it holds a secret.</p>{% endif %}
-          <h3>What is wrong</h3><p>{{ text.problem }}</p>
-          <h3>What can happen</h3><p>{{ text.risk }}</p>
-          <h3>How to fix it, for free</h3><p>{{ text.fix }}</p>
-          {% if text.example %}<pre><code>{{ text.example }}</code></pre>{% endif %}
-          {% if show_paid and text.paid_option %}<h3>If you can spend some money</h3><p>{{ text.paid_option }}</p>{% endif %}
-          <p class="quiet">Found by {{ issue.found_by | join(" and ") }}, rule {{ finding.rule }}. This fix has not been tested on your {{ "server" if report.live else "code" }}.</p>
-        </div>
-      </details>
-      {% endfor %}
-    </div>
   </section>
   {% endif %}
 

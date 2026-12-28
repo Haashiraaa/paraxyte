@@ -15,7 +15,8 @@ paraxyte setup tools        # downloads three of the five scanners, once
 paraxyte check ../shop
 ```
 
-You get a summary in the terminal and a full report in the browser. Reports are saved in `~/.paraxyte/reports`,
+You get a summary in the terminal and a full report in the browser: a radar of every problem, the file each one is in,
+and how to fix it. Pick a dot, a line or a title to see more. The page runs no scripts and works offline. Reports are saved in `~/.paraxyte/reports`,
 outside the project, so they are never committed by accident.
 
 ## Commands
@@ -165,4 +166,5 @@ The tests of the sandbox are skipped when Docker is not running. Releases: [docs
 
 ## License
 
-[Apache-2.0](LICENSE). Copyright 2026 Haashiraaa.
+[Apache-2.0](LICENSE). Copyright 2026 Haashiraaa. The two fonts in `paraxyte/reporters/fonts` are under the SIL Open Font
+License, which is next to them.
