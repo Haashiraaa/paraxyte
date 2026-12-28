@@ -12,7 +12,8 @@ from mcp import Client, StdioServerParameters
 from paraxyte.connector.desktop import COMMAND
 from paraxyte.connector.server import server
 from paraxyte.exceptions.errors import SourceError
-from paraxyte.schemas import Project, ProjectChoice
+from paraxyte.sandboxes.docker import Docker
+from paraxyte.schemas import Project, ProjectChoice, TestRun
 from paraxyte.sources.github import Github
 
 
@@ -21,7 +22,7 @@ def quick(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("PARAXYTE_SCANNERS", '[{"name": "bandit"}, {"name": "gitleaks", "settings": {"program": "/no"}}]')
 
 
-def ask(tool: str, where: Any = server, **values: str) -> Any:
+def ask(tool: str, where: Any = server, **values: Any) -> Any:
     async def call() -> Any:
         async with Client(where) as claude:
             return await claude.call_tool(tool, values)
@@ -42,14 +43,14 @@ def test_started_as_a_program_inside_an_untrusted_project(practice: Project, own
     assert Path(answer["full_report"]).is_relative_to(own_home)
 
 
-def test_every_tool_says_it_only_reads():
+def test_every_tool_that_checks_says_it_only_reads():
     async def tools() -> Any:
         async with Client(server) as claude:
             return (await claude.list_tools()).tools
 
     found = asyncio.run(tools())
-    assert {tool.name for tool in found} == {"check_folder", "check_github", "list_github"}
-    assert all(tool.annotations and tool.annotations.read_only_hint for tool in found)
+    assert {tool.name for tool in found} == {"check_folder", "check_github", "list_github", "try_fix"}
+    assert all(tool.annotations and tool.annotations.read_only_hint for tool in found if tool.name != "try_fix")
 
 
 def test_a_relative_folder_is_refused():
@@ -69,3 +70,20 @@ def test_errors_reach_claude_in_plain_words(monkeypatch: pytest.MonkeyPatch):
 def test_list_github(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(Github, "choices", lambda self: [ProjectChoice("me/shop", "Python, private")])
     assert ask("list_github").structured_content == {"result": ["me/shop (Python, private)"]}
+
+
+def test_try_fix(practice: Project, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(Docker, "run_tests", lambda self, root, timeout: TestRun(True, "3 passed"))
+    old = "hashlib.md5(password.encode()).hexdigest()"
+    change = {"file": "shop.py", "old": old, "new": "generate_password_hash(password)"}
+    answer = ask("try_fix", folder=str(practice.root), changes=[change]).structured_content
+    assert answer["works"] is True
+    assert "shop.py" in answer["problems_solved"][0]
+    assert answer["tests_after"] == {"result": "passed", "output": "3 passed"}
+    assert "gitleaks" in answer["checks_that_did_not_run"][0]
+
+
+def test_a_change_that_does_not_fit_is_explained(practice: Project):
+    change = {"file": "shop.py", "old": "not in there", "new": ""}
+    answer = ask("try_fix", folder=str(practice.root), changes=[change])
+    assert answer.is_error and "exactly once" in answer.content[0].text

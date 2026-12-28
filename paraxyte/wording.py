@@ -1,7 +1,7 @@
 """Sentences that every reporter uses, so they all say the same thing."""
 from __future__ import annotations
 
-from paraxyte.schemas import Finding, Report, Severity
+from paraxyte.schemas import Finding, FixResult, Report, Severity
 
 
 def verdict(report: Report) -> str:
@@ -22,3 +22,20 @@ def plural(count: int, noun: str) -> str:
 
 def where(finding: Finding) -> str:
     return f"{finding.file}, line {finding.line}" if finding.line else finding.file
+
+
+def fix_verdict(result: FixResult) -> str:
+    """Only says "works" when the project's own tests passed too."""
+    if not result.solved:
+        return "This does not solve any problem that was found."
+    if result.added:
+        return f"This solves something but causes {plural(len(result.added), 'new problem')}."
+    if result.tests_after.passed:
+        return "It works: the problem is gone, nothing new was found, and the project's tests pass."
+    if result.tests_after.passed is None:
+        return "The problem is gone and nothing new was found, but no tests ran, so the app may be broken."
+    if result.tests_before.passed is False:
+        return "The problem is gone, but the project's tests fail. They already failed before this change."
+    if result.tests_before.passed is None:
+        return "The problem is gone, but the project's tests fail. They could not run before this change."
+    return "The problem is gone, but the project's tests fail, so this change breaks something."

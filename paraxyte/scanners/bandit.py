@@ -4,8 +4,8 @@ from __future__ import annotations
 import sys
 from typing import Any
 
-from paraxyte.scanners.base import RULES, SKIPPED_FOLDERS, Scanner, relative, run_json
-from paraxyte.schemas import Category, Finding, Project, Severity
+from paraxyte.scanners.base import RULES, Scanner, relative, run_json
+from paraxyte.schemas import SKIPPED_FOLDERS, Category, Finding, Project, Severity
 
 # asserts, and the mere import or use of subprocess and pickle: true of most projects, and rarely a problem
 NOT_HELPFUL = "B101,B403,B404,B603,B607,B110,B112"

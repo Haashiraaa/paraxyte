@@ -3,7 +3,8 @@
 # Paraxyte
 
 Checks a Python web project before it goes live. It looks for security holes, bugs and slow code, explains each
-one in plain words, and says how to fix it for free. It never changes the project and never runs its code.
+one in plain words, and says how to fix it for free. It never changes the project. Checking
+it never runs its code.
 
 ```bash
 pip install -e .
@@ -39,6 +40,21 @@ What Claude gets is the report: each problem, the one line of code it is about, 
 secret are left out. The scanners run on your computer. Claude asks before it uses the connector, unless you told it
 not to.
 
+### Fixes that are tried first
+
+Ask Claude to fix something "and test it with Paraxyte". Claude writes the fix, and Paraxyte tries it on a copy:
+
+1. It scans the project before and after the change. Is the problem gone, and is there anything new?
+2. It runs the project's own tests on both copies, in [Docker](https://docs.docker.com/get-docker/). They have no
+   internet, none of your settings or keys, and only the copy's files. `.env` files are left out of it.
+
+A fix is only said to work when all of that went well. Without Docker, or without tests in the project, Claude is told
+that the app may be broken. Your project stays as it is until you tell Claude to change it.
+
+Tests are found when they run with `pytest` or `python manage.py test`, and need no database server. Packages come from
+`requirements.txt`, `requirements-dev.txt` and the like, or `pyproject.toml`. Docker downloads them once, and keeps them
+in an image named `paraxyte-tests` for the next time.
+
 ## What it checks with
 
 | Scanner | Looks for | Comes with |
@@ -61,7 +77,7 @@ the computer. It needs a list of exact versions, such as `requirements.txt` or a
 ## What it does not do yet
 
 - It reads code. It does not attack a running app, look at a server or test how many users it can take.
-- The fixes are ready-written advice. They are not tried out on your code.
+- The fixes in a report are ready-written advice. Only the ones you try through Claude are tested on your code.
 - Folders such as `venv`, `node_modules`, `build` and `dist` are left out. So are `tests` folders, for Bandit and
   Opengrep, and anything listed in a project's `.gitignore` (Ruff) or `.gitleaksignore`.
 - Lines marked `# nosec`, `# noqa`, `# nosemgrep` or `gitleaks:allow` are not reported.
@@ -77,19 +93,24 @@ scan_timeout = 300          # seconds for each scanner
 [[scanners]]                # name the ones you want; leave this out to use them all
 name = "gitleaks"
 settings = { program = "/opt/gitleaks/gitleaks" }
+
+[sandbox]                   # the Python version your tests need
+name = "docker"
+settings = { image = "python:3.13-slim" }
 ```
 
 Secrets go in `.env` in the same folder, see [.env.example](.env.example). `PARAXYTE_HOME` moves the whole folder.
 
 ## How it is built
 
-A small core and four kinds of plug-ins. The terminal command and the Claude connector
+A small core and five kinds of plug-ins. The terminal command and the Claude connector
 (`paraxyte/connector/`) both start a check through `paraxyte/app.py`. The core (`paraxyte/engine/`) never knows which plug-in it talks to.
 
 | Kind | Job | Folder |
 |---|---|---|
 | source | Gets the project | `paraxyte/sources/` |
 | scanner | Finds problems | `paraxyte/scanners/` |
+| sandbox | Runs a project's own tests, sealed off | `paraxyte/sandboxes/` |
 | explainer | Says what a problem means and how to fix it | `paraxyte/explainers/` |
 | reporter | Shows the report | `paraxyte/reporters/` |
 
@@ -106,7 +127,8 @@ pip install -e ".[dev]"
 ruff check . && pyright && pytest -q -n auto
 ```
 
-The test of our own rules is skipped until you have run `paraxyte setup tools`. CI always runs it. Releases: [docs/releasing.md](docs/releasing.md).
+The test of our own rules is skipped until you have run `paraxyte setup tools`. CI always runs it.
+The tests of the sandbox are skipped when Docker is not running. Releases: [docs/releasing.md](docs/releasing.md).
 
 ## License
 

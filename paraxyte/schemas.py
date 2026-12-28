@@ -9,6 +9,12 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+# never the project's own code: installed packages, version history and built files
+SKIPPED_FOLDERS = (
+    ".git", ".venv", "venv", "env", "node_modules", "__pycache__", ".tox", ".nox",
+    "build", "dist", "site-packages",
+)
+
 
 class Severity(StrEnum):
     """Most serious first: the order here is the order in the report."""
@@ -118,3 +124,34 @@ class Report:
 
     def count(self, severity: Severity) -> int:
         return sum(issue.finding.severity is severity for issue in self.issues)
+
+
+class Change(BaseModel):
+    """Replaces one piece of text in one file."""
+
+    file: str = Field(description="path inside the project")
+    old: str = Field(description="the exact text to replace; it must be in the file exactly once")
+    new: str = Field(description="the text to put in its place")
+
+
+@dataclass(frozen=True)
+class TestRun:
+    __test__ = False        # not a test class for pytest to collect
+
+    passed: bool | None     # None when they did not run
+    detail: str
+
+
+@dataclass(frozen=True)
+class FixResult:
+    solved: list[Finding]
+    added: list[Finding]
+    left: list[Finding]     # still there, in the files that were changed
+    tests_before: TestRun
+    tests_after: TestRun
+    skipped: list[Skipped]
+
+    @property
+    def works(self) -> bool:
+        """Solved something, caused nothing, and the tests pass. Less than that is not called working."""
+        return bool(self.solved) and not self.added and self.tests_after.passed is True
