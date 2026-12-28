@@ -27,7 +27,7 @@ class Bandit(Scanner):
     def scan(self, project: Project, timeout: int) -> list[Finding]:
         skipped = ",".join(f"*/{folder}/*" for folder in (*SKIPPED_FOLDERS, "tests"))
         command = [
-            sys.executable, "-I", "-m", "bandit", "-r", ".", "-f", "json", "-q",
+            sys.executable, "-P", "-m", "bandit", "-r", ".", "-f", "json", "-q",
             "--exit-zero", "--ini", str(RULES / "bandit.ini"), "-s", NOT_HELPFUL, "-x", skipped,
         ]
         rows = run_json(command, project.root, timeout)["results"]
