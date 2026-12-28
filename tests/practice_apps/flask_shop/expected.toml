@@ -1,7 +1,7 @@
-# What each mistake in shop.py must be reported as: topic = "the text of its line".
+# What each mistake must be reported as: topic = "the text of its line". A topic with two mistakes has a list.
 sql-injection = "SELECT * FROM orders WHERE status"
 command-injection = "ping -c 1"
-path-traversal = "open(\"uploads/\""
+path-traversal = ["open(\"uploads/\"", "open(\"invoices/\""]
 server-request = "requests.get("
 open-redirect = "return redirect("
 query-in-loop = "User.query.get("

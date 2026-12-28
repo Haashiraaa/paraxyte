@@ -56,6 +56,17 @@ def cart():
     return pickle.loads(request.data)
 
 
+@app.get("/invoices/<path:name>")
+def invoice(name):
+    return open("invoices/" + name).read()
+
+
+@app.get("/receipts/<int:number>")
+def safe_receipt(number: int):
+    """Written the right way: nothing may be reported here."""
+    return open(f"receipts/{number}.txt").read()
+
+
 def add(item, basket=[]):
     basket.append(item)
     return basket

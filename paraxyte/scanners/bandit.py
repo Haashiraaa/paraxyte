@@ -16,6 +16,7 @@ TOPICS = {
     "B506": "unsafe-loading", "B307": "code-injection", "B102": "code-injection",
     "B602": "command-injection", "B605": "command-injection", "B608": "sql-injection",
     "B324": "weak-crypto", "B303": "weak-crypto", "B311": "weak-random",
+    "B308": "page-injection", "B703": "page-injection",
     "B501": "no-tls-check", "B113": "no-timeout",
 }
 

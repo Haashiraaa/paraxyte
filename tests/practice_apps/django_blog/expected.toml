@@ -1,0 +1,12 @@
+# What each mistake must be reported as: topic = "the text of its line". A topic with two mistakes has a list.
+secret-in-code = "SECRET_KEY ="
+debug-mode = "DEBUG = True"
+sql-injection = ["Post.objects.raw(", "WHERE year = %s\" %"]
+command-injection = "os.system("
+path-traversal = "open(\"media/\""
+server-request = "requests.get("
+open-redirect = "return redirect("
+page-injection = "mark_safe(\"<p>"
+forged-forms = "@csrf_exempt"
+unsafe-loading = "yaml.load("
+query-in-loop = "Author.objects.get("
