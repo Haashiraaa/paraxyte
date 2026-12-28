@@ -1,0 +1,30 @@
+"""Shared fixtures. No test uses the internet or the real home folder."""
+from __future__ import annotations
+
+import shutil
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+
+from paraxyte.config.settings import get_settings
+from paraxyte.schemas import Project
+
+PRACTICE_APP = Path(__file__).parent / "practice_app"
+
+
+@pytest.fixture(autouse=True)
+def own_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
+    home = tmp_path / "home"
+    monkeypatch.setenv("PARAXYTE_HOME", str(home))
+    get_settings.cache_clear()
+    yield home
+    get_settings.cache_clear()
+
+
+@pytest.fixture
+def practice(tmp_path: Path) -> Project:
+    """Inside folders named like ones Paraxyte skips: only folders inside the project may be skipped."""
+    root = tmp_path / "build" / "tests" / "shop"
+    shutil.copytree(PRACTICE_APP, root)
+    return Project("shop", root.resolve())

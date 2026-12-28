@@ -1,0 +1,37 @@
+:root { --ink: #1b1719; --plum: #4a0d2b; --red: #c4211a; --quiet: #6d5862; --line: #e6d8de; --blush: #f9edf1; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: #fff; font: 16px/1.5 "Schibsted Grotesk", system-ui, sans-serif; }
+.top { display: flex; align-items: center; gap: 10px; padding: 16px clamp(18px, 4vw, 44px); border-bottom: 1px solid var(--line); }
+.word { font-size: 24px; font-weight: 800; letter-spacing: -0.035em; }
+main { max-width: 1040px; margin: 0 auto; padding: clamp(24px, 4vw, 44px) clamp(18px, 4vw, 44px); }
+h1 { margin: 8px 0 26px; max-width: 24ch; font-size: clamp(28px, 4vw, 44px); line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; }
+h2 { margin: 0; font-size: 20px; }
+h3 { margin: 18px 0 2px; font-size: 16px; }
+p { margin: 0; max-width: 70ch; }
+.quiet, .where { color: var(--quiet); font-size: 14px; }
+.critical { background: var(--red); color: #fff; }
+.high { background: #e8836f; }
+.medium { background: #f3c3b7; }
+.low { background: #efe3e7; }
+.strip { display: flex; flex-wrap: wrap; gap: 3px; margin: 0 0 28px; padding: 0; list-style: none; border-radius: 12px; overflow: hidden; }
+.strip li { flex: 1 1 110px; padding: 16px 20px; font-weight: 600; }
+.strip strong { display: block; font-size: 40px; line-height: 1.1; }
+.skipped { margin-bottom: 28px; padding: 18px 20px; border-radius: 12px; background: var(--blush); }
+.skipped ul { margin: 8px 0 0; padding-left: 20px; }
+.skipped li { overflow-wrap: anywhere; }
+.list > input { position: absolute; opacity: 0; }
+.list > label { display: inline-flex; align-items: center; min-height: 44px; margin: 0 6px 8px 0; padding: 0 16px; border: 1px solid var(--plum); border-radius: 22px; color: var(--plum); font-weight: 600; cursor: pointer; }
+.list > input:checked + label { background: var(--plum); color: #fff; }
+.list > input:focus-visible + label, summary:focus-visible { outline: 3px solid #1c55a8; outline-offset: 2px; }
+.issues { margin-top: 8px; border-top: 2px solid var(--ink); }
+.issue { border-bottom: 1px solid var(--line); }
+summary { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; padding: 14px 4px; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+.tag { flex: 0 0 84px; padding: 3px 0; border-radius: 6px; font-size: 14px; font-weight: 700; text-align: center; }
+.title { flex: 1 1 300px; min-width: 0; font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+.where { flex: 0 1 240px; overflow-wrap: anywhere; }
+.body { padding: 0 4px 22px; }
+.body > .quiet { margin-top: 16px; }
+pre { margin: 8px 0; padding: 14px 16px; border-radius: 8px; background: var(--blush); font: 14px/1.5 "JetBrains Mono", ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+footer { margin-top: 32px; }
+@media print { .list > label { display: none; } }

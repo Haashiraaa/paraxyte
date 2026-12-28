@@ -1,0 +1,36 @@
+# Settings that are fine on a laptop and dangerous on a live site.
+rules:
+  - id: debug-mode
+    message: Debug mode is switched on in the code
+    languages: [python]
+    severity: ERROR
+    metadata: {topic: debug-mode, category: security, severity: high}
+    pattern-either:
+      - pattern: $APP.run(..., debug=True, ...)
+      - pattern: DEBUG = True
+
+  - id: secret-key-in-code
+    message: The key that protects logins is written in the code
+    languages: [python]
+    severity: ERROR
+    metadata: {topic: secret-in-code, category: security, severity: critical, secret: true}
+    pattern-either:
+      - pattern: $APP.secret_key = "..."
+      - pattern: $APP.config["SECRET_KEY"] = "..."
+      - pattern: SECRET_KEY = "..."
+
+  - id: form-protection-off
+    message: Protection against forged forms is switched off for this page
+    languages: [python]
+    severity: WARNING
+    metadata: {topic: forged-forms, category: security, severity: medium}
+    pattern: |
+      @django.views.decorators.csrf.csrf_exempt
+      def $VIEW(...): ...
+
+  - id: any-site-with-logins
+    message: Any website can read this API with a visitor's login
+    languages: [python]
+    severity: ERROR
+    metadata: {topic: open-cors, category: security, severity: high}
+    pattern: $APP.add_middleware(..., allow_origins=["*"], ..., allow_credentials=True, ...)

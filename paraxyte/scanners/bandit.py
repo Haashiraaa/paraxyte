@@ -1,0 +1,51 @@
+"""Bandit: security holes in Python code."""
+from __future__ import annotations
+
+import sys
+from typing import Any
+
+from paraxyte.scanners.base import RULES, SKIPPED_FOLDERS, Scanner, relative, run_json
+from paraxyte.schemas import Category, Finding, Project, Severity
+
+# asserts, and the mere import or use of subprocess and pickle: true of most projects, and rarely a problem
+NOT_HELPFUL = "B101,B403,B404,B603,B607,B110,B112"
+
+TOPICS = {
+    "B105": "secret-in-code", "B106": "secret-in-code", "B107": "secret-in-code",
+    "B201": "debug-mode", "B301": "unsafe-loading", "B302": "unsafe-loading",
+    "B506": "unsafe-loading", "B307": "code-injection", "B102": "code-injection",
+    "B602": "command-injection", "B605": "command-injection", "B608": "sql-injection",
+    "B324": "weak-crypto", "B303": "weak-crypto", "B311": "weak-random",
+    "B501": "no-tls-check", "B113": "no-timeout",
+}
+
+
+class Bandit(Scanner):
+    name = "bandit"
+    checks = "security holes in Python"
+
+    def scan(self, project: Project, timeout: int) -> list[Finding]:
+        skipped = ",".join(f"*/{folder}/*" for folder in (*SKIPPED_FOLDERS, "tests"))
+        command = [
+            sys.executable, "-I", "-m", "bandit", "-r", ".", "-f", "json", "-q",
+            "--exit-zero", "--ini", str(RULES / "bandit.ini"), "-s", NOT_HELPFUL, "-x", skipped,
+        ]
+        rows = run_json(command, project.root, timeout)["results"]
+        return [self._finding(row, project) for row in rows]
+
+    def _finding(self, row: dict[str, Any], project: Project) -> Finding:
+        topic = TOPICS.get(row["test_id"], "security-other")
+        secret = topic == "secret-in-code"
+        # Bandit writes the password itself in its message
+        title = "Possible password written in the code" if secret else row["issue_text"]
+        return Finding(
+            scanner=self.name,
+            rule=row["test_id"],
+            topic=topic,
+            title=title.splitlines()[0],
+            severity=Severity(row["issue_severity"].lower()),
+            category=Category.SECURITY,
+            file=relative(row["filename"], project.root),
+            line=row["line_number"],
+            secret=secret,
+        )

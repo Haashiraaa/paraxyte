@@ -1,0 +1,77 @@
+# Text from a visitor that reaches somewhere dangerous without a check in between.
+rules:
+  - id: visitor-text-in-sql
+    message: Text from a visitor is put straight into a database query
+    languages: [python]
+    severity: ERROR
+    metadata: {topic: sql-injection, category: security, severity: critical}
+    mode: taint
+    pattern-sources: &visitor
+      - pattern-either:
+          - pattern: flask.request.$PART
+          - pattern: request.args
+          - pattern: request.form
+          - pattern: request.GET
+          - pattern: request.POST
+          - pattern: request.query_params
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $DB.execute($QUERY, ...)
+              - pattern: $DB.executescript($QUERY, ...)
+              - pattern: $MODEL.objects.raw($QUERY, ...)
+          - focus-metavariable: $QUERY
+
+  - id: visitor-text-in-command
+    message: Text from a visitor is run as a command on the server
+    languages: [python]
+    severity: ERROR
+    metadata: {topic: command-injection, category: security, severity: critical}
+    mode: taint
+    pattern-sources: *visitor
+    pattern-sinks:
+      - pattern: os.system(...)
+      - pattern: os.popen(...)
+      - pattern: subprocess.$CALL(..., shell=True, ...)
+      - pattern: eval(...)
+      - pattern: exec(...)
+
+  - id: visitor-text-in-path
+    message: A visitor can choose which file the server opens
+    languages: [python]
+    severity: ERROR
+    metadata: {topic: path-traversal, category: security, severity: high}
+    mode: taint
+    pattern-sources: *visitor
+    pattern-sanitizers:
+      - pattern: werkzeug.utils.secure_filename(...)
+      - pattern: os.path.basename(...)
+    pattern-sinks:
+      - pattern: open(...)
+      - pattern: flask.send_file(...)
+
+  - id: visitor-text-in-address
+    message: A visitor can make the server call any address
+    languages: [python]
+    severity: ERROR
+    metadata: {topic: server-request, category: security, severity: high}
+    mode: taint
+    pattern-sources: *visitor
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: requests.$CALL($ADDRESS, ...)
+              - pattern: httpx.$CALL($ADDRESS, ...)
+              - pattern: urllib.request.urlopen($ADDRESS, ...)
+          - focus-metavariable: $ADDRESS
+
+  - id: visitor-text-in-redirect
+    message: A visitor can choose where the site sends people
+    languages: [python]
+    severity: WARNING
+    metadata: {topic: open-redirect, category: security, severity: medium}
+    mode: taint
+    pattern-sources: *visitor
+    pattern-sinks:
+      - pattern: flask.redirect(...)
+      - pattern: django.shortcuts.redirect(...)

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+{# no scripts and no outside requests: nothing in a project's code can run here or call out #}
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>{{ report.project }}: Paraxyte report</title>
+<style>{% include "report.css" %}
+{% for category in categories %}
+#tab-{{ loop.index }}:checked ~ .issues .issue:not(.kind-{{ loop.index }}) { display: none; }
+{% endfor %}
+</style>
+</head>
+<body>
+<header class="top">
+  <svg viewBox="0 0 120 100" width="38" height="32" aria-hidden="true">{% include "mark.svg" %}</svg>
+  <span class="word">paraxyte</span>
+</header>
+<main>
+  <p class="quiet">{{ report.project }}, checked {{ report.checked_at.strftime("%d %B %Y at %H:%M") }}</p>
+  <h1>{{ verdict }}</h1>
+
+  <ul class="strip" aria-label="Issues by severity">
+    {% for severity in severities %}
+    <li class="{{ severity.value }}"><strong>{{ report.count(severity) }}</strong> {{ severity.value | capitalize }}</li>
+    {% endfor %}
+  </ul>
+
+  {% if report.skipped %}
+  <section class="skipped">
+    <h2>{{ plural(report.skipped | length, "check") }} did not run</h2>
+    <p>This report says nothing about these, good or bad.</p>
+    <ul>
+      {% for skipped in report.skipped %}
+      <li><strong>{{ skipped.checks | capitalize }}</strong> ({{ skipped.scanner }}): {{ skipped.reason }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if report.issues %}
+  <section class="list" aria-label="Issues">
+    <input type="radio" name="tab" id="tab-0" checked><label for="tab-0">All {{ report.issues | length }}</label>
+    {% for category in categories %}
+    <input type="radio" name="tab" id="tab-{{ loop.index }}"><label for="tab-{{ loop.index }}">{{ category.value | capitalize }} {{ report.issues | selectattr("finding.category", "equalto", category) | list | length }}</label>
+    {% endfor %}
+    <div class="issues">
+      {% for issue in report.issues %}
+      {% set finding, text = issue.finding, issue.explanation %}
+      <details class="issue kind-{{ categories.index(finding.category) + 1 }}">
+        <summary>
+          <span class="tag {{ finding.severity.value }}">{{ finding.severity.value | capitalize }}</span>
+          <span class="title">{{ finding.title }}</span>
+          <span class="where">{{ where(finding) }}</span>
+        </summary>
+        <div class="body">
+          {% if issue.snippet %}<pre><code>{{ issue.snippet }}</code></pre>{% endif %}
+          {% if finding.secret %}<p class="quiet">The line is not shown, because it holds a secret.</p>{% endif %}
+          <h3>What is wrong</h3><p>{{ text.problem }}</p>
+          <h3>What can happen</h3><p>{{ text.risk }}</p>
+          <h3>How to fix it, for free</h3><p>{{ text.fix }}</p>
+          {% if text.example %}<pre><code>{{ text.example }}</code></pre>{% endif %}
+          {% if show_paid and text.paid_option %}<h3>If you can spend some money</h3><p>{{ text.paid_option }}</p>{% endif %}
+          <p class="quiet">Found by {{ issue.found_by | join(" and ") }}, rule {{ finding.rule }}. This fix has not been tested on your code.</p>
+        </div>
+      </details>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <footer class="quiet">
+    {% if report.ran %}Checks that ran: {{ report.ran | join(", ") }}. {% endif %}These checks read the code. They do not
+    attack the running app or look at the server, so a clean report is not proof that a system is safe.
+  </footer>
+</main>
+</body>
+</html>

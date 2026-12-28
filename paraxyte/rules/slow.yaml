@@ -1,0 +1,19 @@
+# Code that works on a laptop and slows down as the data grows.
+rules:
+  - id: query-in-loop
+    message: The database is asked once for every item in a loop
+    languages: [python]
+    severity: WARNING
+    metadata: {topic: query-in-loop, category: slow code, severity: high}
+    patterns:
+      - pattern-either:
+          - pattern: $MODEL.query.get(...)
+          - pattern: $MODEL.query.filter_by(...)
+          - pattern: $MODEL.query.filter(...)
+          - pattern: $MODEL.objects.get(...)
+          - pattern: $MODEL.objects.filter(...)
+          - pattern: $DB.session.get(...)
+          - pattern: $DB.execute(...)
+      - pattern-inside: |
+          for $ITEM in $ITEMS:
+              ...
