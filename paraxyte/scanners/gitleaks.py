@@ -7,7 +7,6 @@ from typing import Any
 from paraxyte.scanners.base import (
     RULES,
     Scanner,
-    find_program,
     in_skipped_folder,
     relative,
     run_json,
@@ -18,13 +17,12 @@ from paraxyte.schemas import Category, Finding, Project, Severity
 class Gitleaks(Scanner):
     name = "gitleaks"
     checks = "passwords and keys left in files"
-    install_hint = "https://github.com/gitleaks/gitleaks/releases"
+    program = "gitleaks"
 
     def scan(self, project: Project, timeout: int) -> list[Finding]:
-        program = find_program(self.name, self.settings.program, self.install_hint)
         # --redact: the secret itself never reaches Paraxyte
         command = [
-            program, "dir", str(project.root), "--report-format", "json", "--report-path", "-",
+            self.find_program(), "dir", str(project.root), "--report-format", "json", "--report-path", "-",
             "--redact", "--no-banner", "--exit-code", "0", "--log-level", "error",
             "--config", str(RULES / "gitleaks.toml"),
         ]

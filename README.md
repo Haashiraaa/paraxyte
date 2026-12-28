@@ -7,6 +7,7 @@ one in plain words, and says how to fix it for free. It never changes the projec
 
 ```bash
 pip install -e .
+paraxyte setup tools        # downloads three of the five scanners, once
 paraxyte check ../shop
 ```
 
@@ -24,7 +25,7 @@ outside the project, so they are never committed by accident.
 | `paraxyte check --budget some` | Also shows fixes that cost money: `free` (default), `some` or `flexible` |
 | `paraxyte check --no-open` | Saves the report without opening the browser |
 | `paraxyte setup claude` | Connects Paraxyte to Claude, see below |
-| `paraxyte setup tools` | Shows which scanners are ready, and where to get the missing ones |
+| `paraxyte setup tools` | Shows which scanners are ready, and downloads the missing ones |
 
 A repository from GitHub is downloaded to a temporary folder, which is deleted when the check is over. Only its default
 branch is checked. The token you sign in with only needs to read, and is saved in `~/.paraxyte/.env`.
@@ -40,13 +41,17 @@ not to.
 
 ## What it checks with
 
-| Scanner | Looks for | Installed with Paraxyte |
+| Scanner | Looks for | Comes with |
 |---|---|---|
-| Opengrep, with [our own rules](paraxyte/rules) | Holes and slow queries in Flask, Django and FastAPI apps | No |
-| Bandit | Security holes in Python | Yes |
-| Ruff | Bugs and slow code | Yes |
-| OSV-Scanner | Packages with known security holes | No |
-| Gitleaks | Passwords and keys left in files | No |
+| Opengrep, with [our own rules](paraxyte/rules) | Holes and slow queries in Flask, Django and FastAPI apps | `setup tools` |
+| Bandit | Security holes in Python | `pip install` |
+| Ruff | Bugs and slow code | `pip install` |
+| OSV-Scanner | Packages with known security holes | `setup tools` |
+| Gitleaks | Passwords and keys left in files | `setup tools` |
+
+Three scanners are separate programs, not Python packages. `paraxyte setup tools` asks first, then downloads them from
+their own GitHub releases into `~/.paraxyte/tools`. Each is one fixed version, and is only installed when its fingerprint
+matches the one in [downloads.toml](paraxyte/programs/downloads.toml). To use a copy of your own, see Settings.
 
 When a scanner is missing or fails, the others still run, and the report says what was not checked.
 
@@ -58,7 +63,7 @@ the computer. It needs a list of exact versions, such as `requirements.txt` or a
 - It reads code. It does not attack a running app, look at a server or test how many users it can take.
 - The fixes are ready-written advice. They are not tried out on your code.
 - Folders such as `venv`, `node_modules`, `build` and `dist` are left out. So are `tests` folders, for Bandit and
-  Opengrep, and anything listed in a project's `.gitignore` (Ruff), `.semgrepignore` or `.gitleaksignore`.
+  Opengrep, and anything listed in a project's `.gitignore` (Ruff) or `.gitleaksignore`.
 - Lines marked `# nosec`, `# noqa`, `# nosemgrep` or `gitleaks:allow` are not reported.
 
 ## Settings
@@ -101,8 +106,7 @@ pip install -e ".[dev]"
 ruff check . && pyright && pytest -q -n auto
 ```
 
-The test of our own rules is skipped when `opengrep` is not installed. CI always runs it, with Semgrep, which reads
-the same rules. Releases: [docs/releasing.md](docs/releasing.md).
+The test of our own rules is skipped until you have run `paraxyte setup tools`. CI always runs it. Releases: [docs/releasing.md](docs/releasing.md).
 
 ## License
 

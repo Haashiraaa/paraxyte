@@ -6,7 +6,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from paraxyte.scanners.base import Scanner, find_program, relative, run_json
+from paraxyte.scanners.base import Scanner, relative, run_json
 from paraxyte.schemas import Category, Finding, Project, Severity
 
 # without exact versions nothing can be looked up, and that must not look like a clean result
@@ -17,11 +17,10 @@ LIMITS = ((9.0, Severity.CRITICAL), (7.0, Severity.HIGH), (4.0, Severity.MEDIUM)
 class Osv(Scanner):
     name = "osv"
     checks = "packages with known security holes"
-    install_hint = "https://github.com/google/osv-scanner/releases"
+    program = "osv-scanner"
 
     def scan(self, project: Project, timeout: int) -> list[Finding]:
-        program = find_program("osv-scanner", self.settings.program, self.install_hint)
-        command = [program, "scan", "source", "-r", "--format", "json", str(project.root)]
+        command = [self.find_program(), "scan", "source", "-r", "--format", "json", str(project.root)]
         answer = run_json(command, project.root, timeout, ok=(0, 1), known=REASONS)
         return [
             self._finding(package, relative(source["source"]["path"], project.root))

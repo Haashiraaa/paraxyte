@@ -36,7 +36,26 @@ def test_a_wrong_folder_is_explained(monkeypatch, capsys):
     assert "is not a folder" in capsys.readouterr().err
 
 
-def test_setup_tools(monkeypatch, capsys):
+@pytest.fixture
+def installed(monkeypatch) -> list[str]:
+    """No program is on this computer. Collects what gets installed."""
+    names: list[str] = []
     monkeypatch.setattr("shutil.which", lambda _: None)
+    monkeypatch.setattr("paraxyte.scripts.setup.tools.install", names.append)
+    return names
+
+
+@pytest.mark.parametrize(("typed", "count"), [("y", 3), ("", 0)])
+def test_setup_tools_asks_first(monkeypatch, installed: list[str], typed: str, count: int):
+    monkeypatch.setattr("sys.stdin.isatty", lambda: True)
+    monkeypatch.setattr("builtins.input", lambda _: typed)
     assert run(monkeypatch, "setup", "tools") == 0
-    assert "missing, get it from https://" in capsys.readouterr().out
+    assert len(installed) == count
+
+
+def test_setup_tools_in_a_script(monkeypatch, capsys, installed: list[str]):
+    monkeypatch.setattr("sys.stdin.isatty", lambda: False)
+    run(monkeypatch, "setup", "tools")
+    assert not installed and "--yes" in capsys.readouterr().out
+    run(monkeypatch, "setup", "tools", "--yes")
+    assert installed == ["opengrep", "osv-scanner", "gitleaks"]

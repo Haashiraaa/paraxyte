@@ -15,7 +15,7 @@ PROJECT = Project("shop", Path("/shop"))
 
 
 def answer(monkeypatch: pytest.MonkeyPatch, module: Any, rows: Any) -> None:
-    monkeypatch.setattr(module, "find_program", lambda *_: "program")
+    monkeypatch.setattr(Scanner, "find_program", lambda _: "program")
     monkeypatch.setattr(module, "run_json", lambda *_, **__: rows)
 
 
@@ -73,5 +73,5 @@ def test_osv_admits_when_there_is_no_fix(monkeypatch: pytest.MonkeyPatch):
 
 @pytest.mark.parametrize("kind", [gitleaks.Gitleaks, opengrep.Opengrep, osv.Osv])
 def test_a_missing_program_is_reported(kind: type[Scanner]):
-    with pytest.raises(ScannerMissing, match="https://"):
+    with pytest.raises(ScannerMissing, match="paraxyte setup tools"):
         kind({"program": "/nowhere/program"}).scan(PROJECT, 9)
