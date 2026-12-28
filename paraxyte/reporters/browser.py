@@ -25,11 +25,16 @@ class Browser(Reporter):
     settings: BrowserSettings
 
     def show(self, report: Report) -> None:
-        path = report_path(report)
-        FileHandler().save_txt(render(report), path)
+        path = save(report)
         print(f"\nFull report: {path}")
         if self.settings.open:
             webbrowser.open(path.as_uri())
+
+
+def save(report: Report) -> Path:
+    path = report_path(report)
+    FileHandler().save_txt(render(report), path)
+    return path
 
 
 def report_path(report: Report) -> Path:

@@ -26,9 +26,9 @@ class Ruff(Scanner):
     checks = "bugs and slow code"
 
     def scan(self, project: Project, timeout: int) -> list[Finding]:
-        # -I: the project's own files must never be imported in place of ruff's
+        # -P: the project's own files must never be imported in place of ruff's
         command = [
-            sys.executable, "-I", "-m", "ruff", "check", "--isolated", "--no-cache", "--exit-zero",
+            sys.executable, "-P", "-m", "ruff", "check", "--isolated", "--no-cache", "--exit-zero",
             "--select", RULES, "--ignore", NOT_HELPFUL, "--output-format", "json", ".",
         ]
         rows = run_json(command, project.root, timeout)

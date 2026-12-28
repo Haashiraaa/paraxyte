@@ -61,7 +61,13 @@ def run_json(
     `known` gives the reason in plain words for exit codes whose meaning is known."""
     try:
         done = subprocess.run(
-            command, cwd=cwd, timeout=timeout, capture_output=True, encoding="utf-8", check=False
+            command,
+            cwd=cwd,
+            timeout=timeout,
+            capture_output=True,
+            stdin=subprocess.DEVNULL,     # the connector talks to Claude over it
+            encoding="utf-8",
+            check=False,
         )
     except subprocess.TimeoutExpired:
         raise ScanFailed(f"it took longer than {timeout} seconds") from None

@@ -23,10 +23,20 @@ outside the project, so they are never committed by accident.
 | `paraxyte setup github` | Signs in to GitHub, for the list and for private repositories |
 | `paraxyte check --budget some` | Also shows fixes that cost money: `free` (default), `some` or `flexible` |
 | `paraxyte check --no-open` | Saves the report without opening the browser |
+| `paraxyte setup claude` | Connects Paraxyte to Claude, see below |
 | `paraxyte setup tools` | Shows which scanners are ready, and where to get the missing ones |
 
 A repository from GitHub is downloaded to a temporary folder, which is deleted when the check is over. Only its default
 branch is checked. The token you sign in with only needs to read, and is saved in `~/.paraxyte/.env`.
+
+## With Claude
+
+Run `paraxyte setup claude` once, then ask Claude something like "check my shop project with Paraxyte". Claude explains
+the results and can help you fix them, on your own Claude plan. It works in the desktop app and in Claude Code.
+
+What Claude gets is the report: each problem, the one line of code it is about, and the advice. Lines that hold a
+secret are left out. The scanners run on your computer. Claude asks before it uses the connector, unless you told it
+not to.
 
 ## What it checks with
 
@@ -40,7 +50,7 @@ branch is checked. The token you sign in with only needs to read, and is saved i
 
 When a scanner is missing or fails, the others still run, and the report says what was not checked.
 
-OSV-Scanner sends the names and versions of the project's packages to osv.dev. Nothing else about your code leaves
+OSV-Scanner sends the names and versions of the project's packages to osv.dev and deps.dev, both run by Google. Nothing else about your code leaves
 the computer. It needs a list of exact versions, such as `requirements.txt` or a lock file.
 
 ## What it does not do yet
@@ -68,7 +78,8 @@ Secrets go in `.env` in the same folder, see [.env.example](.env.example). `PARA
 
 ## How it is built
 
-A small core and four kinds of plug-ins. The core (`paraxyte/engine/`) never knows which plug-in it talks to.
+A small core and four kinds of plug-ins. The terminal command and the Claude connector
+(`paraxyte/connector/`) both start a check through `paraxyte/app.py`. The core (`paraxyte/engine/`) never knows which plug-in it talks to.
 
 | Kind | Job | Folder |
 |---|---|---|

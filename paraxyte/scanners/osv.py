@@ -1,6 +1,6 @@
 """OSV-Scanner: packages with known security holes.
 
-It sends the names and versions of the project's packages to osv.dev, never its code."""
+It sends the names and versions of the project's packages to osv.dev and deps.dev, never its code."""
 from __future__ import annotations
 
 import re

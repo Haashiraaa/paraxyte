@@ -8,20 +8,12 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime
 
-import paraxyte.explainers
-import paraxyte.reporters
-import paraxyte.scanners
-import paraxyte.sources  # noqa: F401  (importing the kinds registers their plug-ins)
+from paraxyte.app import check_project, find_source
 from paraxyte.config.settings import Settings, get_settings
-from paraxyte.engine.run import check
-from paraxyte.explainers.base import Explainer
 from paraxyte.reporters.base import Reporter
-from paraxyte.scanners.base import Scanner
-from paraxyte.schemas import Budget, PluginChoice, Report
+from paraxyte.schemas import Budget, PluginChoice
 from paraxyte.scripts._pick import pick
-from paraxyte.sources.base import Source
 
 
 def parse(argv: list[str], settings: Settings) -> argparse.Namespace:
@@ -36,21 +28,6 @@ def parse(argv: list[str], settings: Settings) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def find_source(github: bool, settings: Settings) -> Source:
-    if github:
-        return Source.get("github")({"token": settings.github_token})
-    return Source.from_choice(settings.source)
-
-
-def run(source: Source, target: str, budget: Budget, settings: Settings) -> Report:
-    scanners = [Scanner.from_choice(choice) for choice in settings.scanners]
-    explainer = Explainer.from_choice(settings.explainer)
-    with source.fetch(target) as project:
-        print(f"Checking {project.name}...")
-        now = datetime.now().astimezone()
-        return check(project, scanners, explainer, budget, settings.scan_timeout, now)
-
-
 def reporter(choice: PluginChoice, no_open: bool) -> Reporter:
     quiet = {"open": False} if no_open and choice.name == "browser" else {}
     return Reporter.get(choice.name)({**choice.settings, **quiet})
@@ -62,7 +39,8 @@ def main(argv: list[str]) -> int:
     reporters = [reporter(choice, args.no_open) for choice in settings.reporters]
     source = find_source(args.github, settings)
     target = args.project or (pick(source) if args.github else ".")
-    report = run(source, target, args.budget, settings)
+    print("Checking...")
+    report = check_project(source, target, args.budget, settings)
     for each in reporters:
         each.show(report)
     return 0
