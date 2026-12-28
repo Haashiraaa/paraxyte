@@ -1,4 +1,4 @@
 """Importing a plug-in here is what registers it."""
-from . import local
+from . import github, local
 
-__all__ = ["local"]
+__all__ = ["github", "local"]

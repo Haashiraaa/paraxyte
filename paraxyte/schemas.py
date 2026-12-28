@@ -52,6 +52,15 @@ class PluginChoice(BaseModel):
 class Project:
     name: str
     root: Path
+    from_git: bool = False  # every file is known to be in Git, so a secret in it has leaked
+
+
+@dataclass(frozen=True)
+class ProjectChoice:
+    """A project the person can pick from a list."""
+
+    target: str             # what `fetch()` takes
+    about: str
 
 
 @dataclass(frozen=True)

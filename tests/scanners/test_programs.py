@@ -44,6 +44,12 @@ def test_gitleaks(monkeypatch: pytest.MonkeyPatch):
     assert (env.topic, env.severity) == ("env-file", Severity.MEDIUM)
 
 
+def test_a_committed_env_file_has_leaked(monkeypatch: pytest.MonkeyPatch):
+    answer(monkeypatch, gitleaks, [leak(".env")])
+    found = gitleaks.Gitleaks().scan(Project("shop", Path("/shop"), from_git=True), 9)
+    assert (found[0].topic, found[0].severity) == ("secret-in-code", Severity.CRITICAL)
+
+
 @pytest.mark.parametrize(
     ("score", "severity"),
     [("9.8", "critical"), ("7.5", "high"), ("5.0", "medium"), ("2.0", "low"), ("", "medium")],

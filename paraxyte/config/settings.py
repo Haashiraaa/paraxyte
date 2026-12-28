@@ -1,4 +1,4 @@
-"""Every setting. They come from `config.toml` in Paraxyte's home folder (~/.paraxyte).
+"""Every setting. They come from `config.toml` in Paraxyte's home folder (~/.paraxyte), and secrets from `.env` there.
 
 They are never read from the project being checked, which may not be trustworthy."""
 from __future__ import annotations
@@ -7,9 +7,10 @@ import os
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field, ValidationError
+from pydantic import Field, SecretStr, ValidationError
 from pydantic_settings import (
     BaseSettings,
+    DotEnvSettingsSource,
     PydanticBaseSettingsSource,
     SettingsConfigDict,
     TomlConfigSettingsSource,
@@ -37,6 +38,7 @@ class Settings(BaseSettings):
     scanners: list[PluginChoice] = _choices("opengrep", "bandit", "ruff", "osv", "gitleaks")
     explainer: PluginChoice = PluginChoice(name="standard")
     reporters: list[PluginChoice] = _choices("terminal", "browser")
+    github_token: SecretStr | None = Field(default=None, description="read-only, see .env.example")
     scan_timeout: int = Field(default=300, ge=10, le=3600, description="seconds for each scanner")
 
     @classmethod
@@ -49,7 +51,8 @@ class Settings(BaseSettings):
         file_secret_settings: PydanticBaseSettingsSource,
     ) -> tuple[PydanticBaseSettingsSource, ...]:
         toml = TomlConfigSettingsSource(settings_cls, home() / "config.toml")
-        return init_settings, env_settings, toml
+        secrets = DotEnvSettingsSource(settings_cls, env_file=home() / ".env")
+        return init_settings, env_settings, secrets, toml
 
 
 @lru_cache
