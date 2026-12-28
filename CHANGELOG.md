@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/Haashiraaa/paraxyte/compare/v0.7.0...v0.8.0) (2026-12-28)
+
+
+### Features
+
+* test fixes without Docker, for people who choose it ([#18](https://github.com/Haashiraaa/paraxyte/issues/18)) ([10694bc](https://github.com/Haashiraaa/paraxyte/commit/10694bc770d1b7e186ec1309cb1a1cbc8dde9d63))
+
 ## [0.7.0](https://github.com/Haashiraaa/paraxyte/compare/v0.6.2...v0.7.0) (2026-12-28)
 
 
