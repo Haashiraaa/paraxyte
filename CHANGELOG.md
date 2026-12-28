@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/Haashiraaa/paraxyte/compare/v0.5.0...v0.6.0) (2026-12-28)
+
+
+### Features
+
+* try fixes on a copy before trusting them ([#10](https://github.com/Haashiraaa/paraxyte/issues/10)) ([29814c3](https://github.com/Haashiraaa/paraxyte/commit/29814c39a9de638d95549f3130ee709bce82b684))
+
 ## [0.5.0](https://github.com/Haashiraaa/paraxyte/compare/v0.4.0...v0.5.0) (2026-12-28)
 
 
