@@ -20,6 +20,10 @@ class SourceError(ParaxyteError, ValueError):
     """The project to check cannot be read."""
 
 
+class SignInFailed(ParaxyteError, PermissionError):
+    """An account could not be connected, or the connection has ended."""
+
+
 class ScannerMissing(ParaxyteError, FileNotFoundError):
     """The program a scanner needs is not installed."""
 

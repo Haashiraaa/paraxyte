@@ -23,16 +23,33 @@ outside the project, so they are never committed by accident.
 | Command | What it does |
 |---|---|
 | `paraxyte check [folder]` | Checks a project (this folder if you name none) and opens the report |
-| `paraxyte check --github` | Lists your GitHub repositories, and checks the one you pick |
+| `paraxyte check --github` | Lets you pick one of your GitHub repositories and a budget, and checks it |
 | `paraxyte check --github owner/name` | Checks that repository: any public one, or a private one of yours |
-| `paraxyte setup github` | Signs in to GitHub, for the list and for private repositories |
+| `paraxyte setup github` | Connects to GitHub, for the list and for private repositories, see below |
 | `paraxyte check --budget some` | Also shows fixes that cost money: `free` (default), `some` or `flexible` |
 | `paraxyte check --no-open` | Saves the report without opening the browser |
 | `paraxyte setup claude` | Connects Paraxyte to Claude, see below |
 | `paraxyte setup tools` | Shows which scanners are ready, and downloads the missing ones |
 
 A repository from GitHub is downloaded to a temporary folder, which is deleted when the check is over. Only its default
-branch is checked. The token you sign in with only needs to read, and is saved in `~/.paraxyte/.env`.
+branch is checked.
+
+## Connecting to GitHub
+
+`paraxyte setup github` asks which way you want. Any public repository works without either.
+
+- **Sign in with the browser.** Paraxyte shows a short code. You type it on github.com, approve, and choose which
+  repositories it may read. It lasts for as long as you use it at least once every six months.
+- **Paste a token.** You make a token on GitHub for the repositories you choose, with Contents set to read-only.
+
+| Command | What it does |
+|---|---|
+| `paraxyte setup github --rotate` | Connects again, or in the other way |
+| `paraxyte setup github --repositories` | Changes which ones Paraxyte may read (browser sign-in) |
+| `paraxyte setup github --disconnect` | Forgets the connection |
+
+The browser way can only read. What a token can do is up to you, so give it no more than that. Both are saved in
+`~/.paraxyte/.env`, which only you can open, and are sent to nobody but GitHub.
 
 ## With Claude
 

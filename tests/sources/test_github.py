@@ -3,17 +3,16 @@ from __future__ import annotations
 
 import io
 import tarfile
-from collections.abc import Callable
+from datetime import datetime
 
 import httpx
 import pytest
 
 from paraxyte.exceptions.errors import SourceError
-from paraxyte.schemas import ProjectChoice
+from paraxyte.schemas import GithubAccount, ProjectChoice
 from paraxyte.sources import github
 from paraxyte.sources.github import Github, parse
 
-Handler = Callable[[httpx.Request], httpx.Response]
 TOKEN = {"token": "github_pat_example"}
 
 
@@ -25,18 +24,6 @@ def archive(**files: str) -> bytes:
             info.size = len(text)
             tar.addfile(info, io.BytesIO(text.encode()))
     return buffer.getvalue()
-
-
-@pytest.fixture
-def answers(monkeypatch: pytest.MonkeyPatch) -> Callable[[Handler], None]:
-    """Sends every request to the given function in place of GitHub."""
-    real = httpx.Client
-
-    def use(handler: Handler) -> None:
-        transport = httpx.MockTransport(handler)
-        monkeypatch.setattr(github.httpx, "Client", lambda **kw: real(transport=transport, **kw))
-
-    return use
 
 
 @pytest.mark.parametrize(
@@ -79,6 +66,43 @@ def test_choices(answers):
     row = {"full_name": "owner/shop", "language": "Python", "private": True}
     answers(lambda request: httpx.Response(200, json=[row]))
     assert Github(TOKEN).choices() == [ProjectChoice("owner/shop", "Python, private")]
+
+
+def test_a_browser_sign_in_lists_only_the_chosen_repositories(answers):
+    def row(name: str, pushed: str | None) -> dict:
+        return {"full_name": name, "language": None, "private": True, "pushed_at": pushed}
+
+    lists = {
+        "/user/installations": {"total_count": 2, "installations": [{"id": 1}, {"id": 2}]},
+        "/user/installations/1/repositories": {
+            "total_count": 2, "repositories": [row("me/new", None), row("me/old", "2025-01-01T00:00:00Z")],
+        },
+        "/user/installations/2/repositories": {
+            "total_count": 1, "repositories": [row("team/shop", "2026-01-01T00:00:00Z")],
+        },
+    }
+    answers(lambda request: httpx.Response(200, json=lists[request.url.path]))
+    found = [choice.target for choice in Github({"token": "ghu_example"}).choices()]
+    assert found == ["team/shop", "me/old", "me/new"]
+
+
+def test_long_lists_are_read_page_by_page(answers):
+    def handler(request: httpx.Request) -> httpx.Response:
+        page = int(request.url.params["page"])
+        return httpx.Response(200, json={"total_count": 150, "rows": [{}] * (100 if page == 1 else 50)})
+
+    answers(handler)
+    with httpx.Client(base_url=github.API) as client:
+        assert len(github.pages(client, "/list", "rows")) == 150
+
+
+@pytest.mark.parametrize(
+    ("headers", "expires"),
+    [({"github-authentication-token-expiration": "2027-03-28 09:00:00 UTC"}, datetime(2027, 3, 28)), ({}, None)],
+)
+def test_account(answers, headers: dict[str, str], expires: datetime | None):
+    answers(lambda request: httpx.Response(200, json={"login": "me"}, headers=headers))
+    assert Github(TOKEN).account() == GithubAccount("me", expires)
 
 
 def test_choices_needs_a_token():

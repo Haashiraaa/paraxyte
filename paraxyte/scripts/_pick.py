@@ -1,30 +1,30 @@
-"""Lets the person pick one of a source's projects."""
+"""Lets the person pick one of a source's projects, and a budget."""
 from __future__ import annotations
 
-import sys
-
-from paraxyte.exceptions.errors import SourceError
-from paraxyte.schemas import ProjectChoice
+from paraxyte.schemas import Budget, Option, ProjectChoice
+from paraxyte.scripts._ask import ask_text, choose, need_person
 from paraxyte.sources.base import Source
 
-SHOWN = 20
+OTHER = ""
+BUDGETS = [
+    Option(Budget.FREE, "Nothing     ", "free fixes only"),
+    Option(Budget.SOME, "Some money  ", "also shows small paid options"),
+    Option(Budget.FLEXIBLE, "Flexible    ", "shows every option"),
+]
 
 
 def pick(source: Source) -> str:
     """The project chosen from the list, or typed in full."""
-    if not sys.stdin.isatty():
-        raise SourceError("say which project to check, as owner/name.")
-    choices = source.choices()
-    for number, choice in enumerate(choices[:SHOWN], 1):
-        print(f"{number:>3}  {choice.target}  ({choice.about})")
-    if len(choices) > SHOWN:
-        print(f"     Only the {SHOWN} changed most recently are shown.")
-    return chosen(input("Which one? Type its number, or owner/name: ").strip(), choices[:SHOWN])
+    need_person("say which project to check, as owner/name.")
+    options = to_options(source.choices())
+    return choose("Which project do you want to check?", options, search=True) or ask_text("Its owner/name:")
 
 
-def chosen(answer: str, choices: list[ProjectChoice]) -> str:
-    if not answer.isdecimal():
-        return answer
-    if not 1 <= int(answer) <= len(choices):
-        raise SourceError(f"there is no number {answer} in the list.")
-    return choices[int(answer) - 1].target
+def pick_budget(start: Budget) -> Budget:
+    return Budget(choose("What can you spend on fixes?", BUDGETS, start=start))
+
+
+def to_options(choices: list[ProjectChoice]) -> list[Option]:
+    width = max([len(choice.target) for choice in choices] + [len("Another one")]) + 2
+    found = [Option(choice.target, choice.target.ljust(width), choice.about) for choice in choices]
+    return [*found, Option(OTHER, "Another one".ljust(width), "type its owner/name")]

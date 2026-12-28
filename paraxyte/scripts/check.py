@@ -13,7 +13,7 @@ from paraxyte.app import check_project, find_source
 from paraxyte.config.settings import Settings, get_settings
 from paraxyte.reporters.base import Reporter
 from paraxyte.schemas import Budget, PluginChoice
-from paraxyte.scripts._pick import pick
+from paraxyte.scripts._pick import pick, pick_budget
 
 
 def parse(argv: list[str], settings: Settings) -> argparse.Namespace:
@@ -21,8 +21,7 @@ def parse(argv: list[str], settings: Settings) -> argparse.Namespace:
     parser.add_argument("project", nargs="?", help="the folder (default: this one), or owner/name")
     parser.add_argument("--github", action="store_true", help="check a repository on GitHub")
     parser.add_argument(
-        "--budget", type=Budget, choices=list(Budget), default=settings.budget,
-        help="what you can spend on fixes",
+        "--budget", type=Budget, choices=list(Budget), help=f"what you can spend on fixes (default: {settings.budget})",
     )
     parser.add_argument("--no-open", action="store_true", help="save the report without opening it")
     return parser.parse_args(argv)
@@ -38,9 +37,11 @@ def main(argv: list[str]) -> int:
     args = parse(argv, settings)
     reporters = [reporter(choice, args.no_open) for choice in settings.reporters]
     source = find_source(args.github, settings)
-    target = args.project or (pick(source) if args.github else ".")
+    if args.github and not args.project:
+        args.project = pick(source)
+        args.budget = args.budget or pick_budget(settings.budget)
     print("Checking...")
-    report = check_project(source, target, args.budget, settings)
+    report = check_project(source, args.project or ".", args.budget or settings.budget, settings)
     for each in reporters:
         each.show(report)
     return 0
