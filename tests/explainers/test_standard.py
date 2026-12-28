@@ -1,8 +1,13 @@
 from __future__ import annotations
 
+import re
+from pathlib import Path
+
 import pytest
 
+from paraxyte import probes
 from paraxyte.explainers.standard import Standard, load_texts
+from paraxyte.probes.exposed import load_paths
 from paraxyte.scanners import bandit, ruff
 from paraxyte.schemas import Category, Explanation
 from tests.fakes import finding
@@ -18,6 +23,13 @@ def test_every_topic_a_scanner_uses_has_a_text():
     used = {*bandit.TOPICS.values(), *ruff.TOPICS.values(), "slow-pattern", "env-file", "package",
             "unchecked-package"}
     assert used <= load_texts().keys()
+
+
+def test_every_topic_a_probe_uses_has_a_text():
+    code = "".join(path.read_text(encoding="utf-8") for path in Path(probes.__path__[0]).glob("*.py"))
+    named = re.findall(r'(?:finding\(|yield f?)"([a-z-]+)', code)
+    assert len(named) > 8
+    assert {*named, *(path.topic for path in load_paths())} <= load_texts().keys()
 
 
 @pytest.mark.parametrize("category", list(Category))

@@ -16,6 +16,19 @@ def verdict(report: Report) -> str:
     return "No serious issues found."
 
 
+def limits(report: Report) -> str:
+    """What a clean report does not mean."""
+    if report.live:
+        return (
+            "These checks look at the server from the outside, and do not try to break in. They do not read "
+            "the code, so a clean report is not proof that a system is safe."
+        )
+    return (
+        "These checks read the code. They do not attack the running app or look at the server, so a clean "
+        "report is not proof that a system is safe."
+    )
+
+
 def plural(count: int, noun: str) -> str:
     return f"{count} {noun}" if count == 1 else f"{count} {noun}s"
 

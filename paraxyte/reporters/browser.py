@@ -12,7 +12,7 @@ from pydantic import BaseModel
 from paraxyte.config.settings import home
 from paraxyte.reporters.base import Reporter
 from paraxyte.schemas import Budget, Category, Report, Severity
-from paraxyte.wording import plural, verdict, where
+from paraxyte.wording import limits, plural, verdict, where
 
 
 class BrowserSettings(BaseModel):
@@ -53,6 +53,7 @@ def render(report: Report) -> str:
     return pages.get_template("report.html").render(
         report=report,
         verdict=verdict(report),
+        limits=limits,
         where=where,
         plural=plural,
         severities=list(Severity),

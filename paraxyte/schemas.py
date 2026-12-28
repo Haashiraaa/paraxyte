@@ -62,6 +62,40 @@ class Project:
 
 
 @dataclass(frozen=True)
+class Page:
+    """One answer from a server."""
+
+    url: str
+    status: int
+    headers: tuple[tuple[str, str], ...]    # names in lower case; one name can come more than once
+    text: str
+
+    def headers_named(self, name: str) -> list[str]:
+        return [value for found, value in self.headers if found == name]
+
+    def header(self, name: str) -> str:
+        return ", ".join(self.headers_named(name))
+
+
+@dataclass(frozen=True)
+class Server:
+    url: str                # without a page, as https://shop.com
+    home: Page
+    proven: bool = False    # shown to belong to the person checking it
+
+
+class ExposedPath(BaseModel):
+    """An address that must not work, and how to recognise it when it does."""
+
+    path: str
+    title: str
+    topic: str
+    severity: Severity
+    looks_like: str
+    status: list[int] = [200]
+
+
+@dataclass(frozen=True)
 class ProjectChoice:
     """A project the person can pick from a list."""
 
@@ -79,7 +113,7 @@ class Finding:
     title: str
     severity: Severity
     category: Category
-    file: str               # relative to the project
+    file: str               # relative to the project, or an address on a server
     line: int = 0           # 0 when the problem is in the file as a whole
     advice: str = ""        # a fix only the scanner can know, such as the version to upgrade to
     secret: bool = False    # the line holds a secret, so it must never be shown
@@ -115,12 +149,15 @@ class Skipped:
 
 @dataclass(frozen=True)
 class Report:
+    """`project` is a server's address when `live` is true."""
+
     project: str
     checked_at: datetime
     budget: Budget
     issues: list[Issue] = field(default_factory=list)
     skipped: list[Skipped] = field(default_factory=list)
     ran: list[str] = field(default_factory=list)
+    live: bool = False
 
     def count(self, severity: Severity) -> int:
         return sum(issue.finding.severity is severity for issue in self.issues)
