@@ -18,9 +18,15 @@ outside the project, so they are never committed by accident.
 | Command | What it does |
 |---|---|
 | `paraxyte check [folder]` | Checks a project (this folder if you name none) and opens the report |
+| `paraxyte check --github` | Lists your GitHub repositories, and checks the one you pick |
+| `paraxyte check --github owner/name` | Checks that repository: any public one, or a private one of yours |
+| `paraxyte setup github` | Signs in to GitHub, for the list and for private repositories |
 | `paraxyte check --budget some` | Also shows fixes that cost money: `free` (default), `some` or `flexible` |
 | `paraxyte check --no-open` | Saves the report without opening the browser |
 | `paraxyte setup tools` | Shows which scanners are ready, and where to get the missing ones |
+
+A repository from GitHub is downloaded to a temporary folder, which is deleted when the check is over. Only its default
+branch is checked. The token you sign in with only needs to read, and is saved in `~/.paraxyte/.env`.
 
 ## What it checks with
 
@@ -34,7 +40,8 @@ outside the project, so they are never committed by accident.
 
 When a scanner is missing or fails, the others still run, and the report says what was not checked.
 
-OSV-Scanner sends the names and versions of the project's packages to osv.dev. Nothing else leaves the computer.
+OSV-Scanner sends the names and versions of the project's packages to osv.dev. Nothing else about your code leaves
+the computer. It needs a list of exact versions, such as `requirements.txt` or a lock file.
 
 ## What it does not do yet
 
@@ -57,7 +64,7 @@ name = "gitleaks"
 settings = { program = "/opt/gitleaks/gitleaks" }
 ```
 
-`PARAXYTE_HOME` moves the whole folder.
+Secrets go in `.env` in the same folder, see [.env.example](.env.example). `PARAXYTE_HOME` moves the whole folder.
 
 ## How it is built
 

@@ -2,10 +2,11 @@
 from __future__ import annotations
 
 from abc import abstractmethod
+from contextlib import AbstractContextManager
 from typing import ClassVar
 
 from paraxyte.plugins import Plugin
-from paraxyte.schemas import Project
+from paraxyte.schemas import Project, ProjectChoice
 
 
 class Source(Plugin):
@@ -15,5 +16,9 @@ class Source(Plugin):
     registry: ClassVar = {}
 
     @abstractmethod
-    def fetch(self, target: str) -> Project:
-        """Makes the project available as a folder on this computer."""
+    def fetch(self, target: str) -> AbstractContextManager[Project]:
+        """The project as a folder on this computer. Anything downloaded is deleted when the check is over."""
+
+    def choices(self) -> list[ProjectChoice]:
+        """Projects to pick from, the most recently changed first. Most sources have no such list."""
+        return []

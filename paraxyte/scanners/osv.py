@@ -9,7 +9,8 @@ from typing import Any
 from paraxyte.scanners.base import Scanner, find_program, relative, run_json
 from paraxyte.schemas import Category, Finding, Project, Severity
 
-NOTHING_TO_CHECK = 128      # the project lists no packages
+# without exact versions nothing can be looked up, and that must not look like a clean result
+REASONS = {128: "it found no list of packages with exact versions, such as requirements.txt or a lock file."}
 LIMITS = ((9.0, Severity.CRITICAL), (7.0, Severity.HIGH), (4.0, Severity.MEDIUM))
 
 
@@ -21,7 +22,7 @@ class Osv(Scanner):
     def scan(self, project: Project, timeout: int) -> list[Finding]:
         program = find_program("osv-scanner", self.settings.program, self.install_hint)
         command = [program, "scan", "source", "-r", "--format", "json", str(project.root)]
-        answer = run_json(command, project.root, timeout, ok=(0, 1, NOTHING_TO_CHECK))
+        answer = run_json(command, project.root, timeout, ok=(0, 1), known=REASONS)
         return [
             self._finding(package, relative(source["source"]["path"], project.root))
             for source in answer.get("results") or []

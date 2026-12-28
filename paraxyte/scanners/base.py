@@ -5,7 +5,7 @@ import json
 import shutil
 import subprocess
 from abc import abstractmethod
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path, PurePosixPath
 from typing import Any, ClassVar
 
@@ -20,6 +20,7 @@ SKIPPED_FOLDERS = (
     ".git", ".venv", "venv", "env", "node_modules", "__pycache__", ".tox", ".nox",
     "build", "dist", "site-packages",
 )
+NO_REASONS: Mapping[int, str] = {}
 
 
 class ScannerSettings(BaseModel):
@@ -48,8 +49,16 @@ def find_program(name: str, configured: str, hint: str) -> str:
     return path
 
 
-def run_json(command: Sequence[str], cwd: Path, timeout: int, ok: Sequence[int] = (0,)) -> Any:  # noqa: ANN401
-    """Runs a scanner and reads its JSON. An unexpected exit code is a failure, never a clean result."""
+def run_json(
+    command: Sequence[str],
+    cwd: Path,
+    timeout: int,
+    ok: Sequence[int] = (0,),
+    known: Mapping[int, str] = NO_REASONS,
+) -> Any:  # noqa: ANN401
+    """Runs a scanner and reads its JSON. An unexpected exit code is a failure, never a clean result.
+
+    `known` gives the reason in plain words for exit codes whose meaning is known."""
     try:
         done = subprocess.run(
             command, cwd=cwd, timeout=timeout, capture_output=True, encoding="utf-8", check=False
@@ -57,7 +66,8 @@ def run_json(command: Sequence[str], cwd: Path, timeout: int, ok: Sequence[int] 
     except subprocess.TimeoutExpired:
         raise ScanFailed(f"it took longer than {timeout} seconds") from None
     if done.returncode not in ok:
-        raise ScanFailed(f"it stopped with code {done.returncode}: {last_line(done.stderr)}")
+        unknown = f"it stopped with code {done.returncode}: {last_line(done.stderr)}"
+        raise ScanFailed(known.get(done.returncode, unknown))
     try:
         return json.loads(done.stdout)
     except json.JSONDecodeError:

@@ -30,10 +30,14 @@ class Gitleaks(Scanner):
         ]
         rows = run_json(command, project.root, timeout)
         found = [(row, relative(row["File"], project.root)) for row in rows]
-        return [self._finding(row, file) for row, file in found if not in_skipped_folder(file)]
+        return [
+            self._finding(row, file, project.from_git)
+            for row, file in found
+            if not in_skipped_folder(file)
+        ]
 
-    def _finding(self, row: dict[str, Any], file: str) -> Finding:
-        if PurePosixPath(file).name.startswith(".env"):
+    def _finding(self, row: dict[str, Any], file: str, in_git: bool) -> Finding:
+        if PurePosixPath(file).name.startswith(".env") and not in_git:
             return self._env_file(file)
         return Finding(
             scanner=self.name,

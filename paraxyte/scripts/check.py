@@ -2,6 +2,8 @@
 
     paraxyte check                      the current folder
     paraxyte check ../shop --budget some --no-open
+    paraxyte check --github             pick one of your repositories
+    paraxyte check --github owner/name  any public one, or a private one of yours
 """
 from __future__ import annotations
 
@@ -18,12 +20,14 @@ from paraxyte.explainers.base import Explainer
 from paraxyte.reporters.base import Reporter
 from paraxyte.scanners.base import Scanner
 from paraxyte.schemas import Budget, PluginChoice, Report
+from paraxyte.scripts._pick import pick
 from paraxyte.sources.base import Source
 
 
 def parse(argv: list[str], settings: Settings) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="paraxyte check", description="Checks a project.")
-    parser.add_argument("project", nargs="?", default=".", help="the folder (default: this one)")
+    parser.add_argument("project", nargs="?", help="the folder (default: this one), or owner/name")
+    parser.add_argument("--github", action="store_true", help="check a repository on GitHub")
     parser.add_argument(
         "--budget", type=Budget, choices=list(Budget), default=settings.budget,
         help="what you can spend on fixes",
@@ -32,14 +36,19 @@ def parse(argv: list[str], settings: Settings) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def run(target: str, budget: Budget, settings: Settings) -> Report:
-    project = Source.from_choice(settings.source).fetch(target)
+def find_source(github: bool, settings: Settings) -> Source:
+    if github:
+        return Source.get("github")({"token": settings.github_token})
+    return Source.from_choice(settings.source)
+
+
+def run(source: Source, target: str, budget: Budget, settings: Settings) -> Report:
     scanners = [Scanner.from_choice(choice) for choice in settings.scanners]
-    print(f"Checking {project.name}...")
-    return check(
-        project, scanners, Explainer.from_choice(settings.explainer), budget,
-        settings.scan_timeout, datetime.now().astimezone(),
-    )
+    explainer = Explainer.from_choice(settings.explainer)
+    with source.fetch(target) as project:
+        print(f"Checking {project.name}...")
+        now = datetime.now().astimezone()
+        return check(project, scanners, explainer, budget, settings.scan_timeout, now)
 
 
 def reporter(choice: PluginChoice, no_open: bool) -> Reporter:
@@ -51,7 +60,9 @@ def main(argv: list[str]) -> int:
     settings = get_settings()
     args = parse(argv, settings)
     reporters = [reporter(choice, args.no_open) for choice in settings.reporters]
-    report = run(args.project, args.budget, settings)
+    source = find_source(args.github, settings)
+    target = args.project or (pick(source) if args.github else ".")
+    report = run(source, target, args.budget, settings)
     for each in reporters:
         each.show(report)
     return 0
