@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/Haashiraaa/paraxyte/compare/v0.6.2...v0.7.0) (2026-12-28)
+
+
+### Features
+
+* look at a running site from the outside ([#17](https://github.com/Haashiraaa/paraxyte/issues/17)) ([160fddf](https://github.com/Haashiraaa/paraxyte/commit/160fddf2a07a5b8b5c971ce9dc2d79721f33af75))
+
 ## [0.6.2](https://github.com/Haashiraaa/paraxyte/compare/v0.6.1...v0.6.2) (2026-12-28)
 
 
