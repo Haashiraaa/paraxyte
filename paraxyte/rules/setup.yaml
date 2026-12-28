@@ -17,7 +17,11 @@ rules:
     pattern-either:
       - pattern: $APP.secret_key = "..."
       - pattern: $APP.config["SECRET_KEY"] = "..."
-      - pattern: SECRET_KEY = "..."
+      - patterns:
+          - pattern: $NAME = "..."
+          - metavariable-regex:
+              metavariable: $NAME
+              regex: '^(SECRET_KEY|(JWT|SESSION|TOKEN)_(SECRET|KEY|SECRET_KEY))$'
 
   - id: form-protection-off
     message: Protection against forged forms is switched off for this page

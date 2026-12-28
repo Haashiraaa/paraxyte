@@ -1,0 +1,11 @@
+# What each mistake must be reported as: topic = "the text of its line". A topic with two mistakes has a list.
+open-cors = "allow_credentials=True"
+secret-in-code = "JWT_SECRET ="
+sql-injection = ["WHERE owner = '{owner}'", "WHERE month = "]
+command-injection = "make-statement"
+path-traversal = "FileResponse(\"statements/\""
+server-request = "httpx.get("
+open-redirect = "RedirectResponse(to)"
+page-injection = "<h1>Hello"
+weak-random = "random.randint("
+slow-pattern = "time.sleep("

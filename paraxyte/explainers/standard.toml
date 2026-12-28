@@ -36,6 +36,12 @@ problem = "The page people are sent to comes from the web address."
 risk = "A link that starts with your domain can send people to a fake login page."
 fix = "Only redirect to paths inside your own site, or to addresses on a list."
 
+[page-injection]
+problem = "Text from a visitor is put into the page without making it harmless first."
+risk = "A link can carry a script that runs in your visitors' browsers and uses the site as if it were them."
+fix = "Use a template and pass the text as a value, because templates make it harmless. Otherwise, escape it yourself."
+example = 'return render_template("hello.html", name=name)'
+
 [debug-mode]
 problem = "Debug mode shows the inside of your app whenever something goes wrong."
 risk = "On a live site it can reveal settings and code, and in Flask it can let visitors run code on the server."

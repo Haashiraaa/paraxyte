@@ -6,6 +6,9 @@ rules:
     severity: ERROR
     metadata: {topic: sql-injection, category: security, severity: critical}
     mode: taint
+    pattern-sanitizers: &numbers
+      - pattern: int(...)
+      - pattern: float(...)
     pattern-sources: &visitor
       - pattern-either:
           - pattern: flask.request.$PART
@@ -14,6 +17,33 @@ rules:
           - pattern: request.GET
           - pattern: request.POST
           - pattern: request.query_params
+          - pattern: request.path_params
+      # text in the arguments of a page's function: `/files/<name>` in Flask, `name: str` in FastAPI
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern-inside: |
+                      @$APP.$METHOD($PATH, ...)
+                      def $VIEW(..., $TEXT, ...): ...
+                  - pattern-not-inside: |
+                      def $VIEW(..., $TEXT: $KIND, ...): ...
+                  - pattern-not-inside: |
+                      def $VIEW(..., $TEXT: $KIND = $DEFAULT, ...): ...
+              - patterns:
+                  - pattern-either:
+                      - pattern-inside: |
+                          @$APP.$METHOD($PATH, ...)
+                          def $VIEW(..., $TEXT: $KIND, ...): ...
+                      - pattern-inside: |
+                          @$APP.$METHOD($PATH, ...)
+                          def $VIEW(..., $TEXT: $KIND = $DEFAULT, ...): ...
+                  - metavariable-regex:
+                      metavariable: $KIND
+                      regex: '^(str|str \| None|Optional\[str\])$'
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: '^(route|get|post|put|patch|delete|api_route|websocket)$'
+          - focus-metavariable: $TEXT
     pattern-sinks:
       - patterns:
           - pattern-either:
@@ -29,6 +59,7 @@ rules:
     metadata: {topic: command-injection, category: security, severity: critical}
     mode: taint
     pattern-sources: *visitor
+    pattern-sanitizers: *numbers
     pattern-sinks:
       - pattern: os.system(...)
       - pattern: os.popen(...)
@@ -44,11 +75,14 @@ rules:
     mode: taint
     pattern-sources: *visitor
     pattern-sanitizers:
+      - pattern: int(...)
       - pattern: werkzeug.utils.secure_filename(...)
       - pattern: os.path.basename(...)
     pattern-sinks:
       - pattern: open(...)
       - pattern: flask.send_file(...)
+      - pattern: fastapi.responses.FileResponse(...)
+      - pattern: starlette.responses.FileResponse(...)
 
   - id: visitor-text-in-address
     message: A visitor can make the server call any address
@@ -57,6 +91,7 @@ rules:
     metadata: {topic: server-request, category: security, severity: high}
     mode: taint
     pattern-sources: *visitor
+    pattern-sanitizers: *numbers
     pattern-sinks:
       - patterns:
           - pattern-either:
@@ -72,6 +107,54 @@ rules:
     metadata: {topic: open-redirect, category: security, severity: medium}
     mode: taint
     pattern-sources: *visitor
+    pattern-sanitizers: *numbers
     pattern-sinks:
       - pattern: flask.redirect(...)
       - pattern: django.shortcuts.redirect(...)
+      - pattern: django.http.HttpResponseRedirect(...)
+      - pattern: fastapi.responses.RedirectResponse(...)
+      - pattern: starlette.responses.RedirectResponse(...)
+
+  - id: visitor-text-in-page
+    message: Text from a visitor becomes part of the page's own code
+    languages: [python]
+    severity: ERROR
+    metadata: {topic: page-injection, category: security, severity: high}
+    mode: taint
+    pattern-sources: *visitor
+    pattern-sanitizers:
+      - pattern: int(...)
+      - pattern: html.escape(...)
+      - pattern: markupsafe.escape(...)
+      - pattern: django.utils.html.escape(...)
+      - pattern: django.utils.html.conditional_escape(...)
+      - pattern: django.utils.html.format_html(...)
+      # templates escape what they are given
+      - pattern: flask.render_template(...)
+      - pattern: django.template.loader.render_to_string(...)
+      - pattern: $TEMPLATE.render(...)
+    pattern-sinks:
+      - patterns:
+          - pattern: django.http.HttpResponse($TEXT, ...)
+          - pattern-not: django.http.HttpResponse(..., content_type=$TYPE, ...)
+          - pattern-not: django.http.HttpResponse($CALL(...), ...)
+          - pattern-not: django.http.HttpResponse($CALL(...).$PART, ...)
+          - focus-metavariable: $TEXT
+      # Flask sends returned text as a page. FastAPI sends it as JSON, which is safe.
+      - patterns:
+          - pattern-inside: |
+              from flask import $ANY
+              ...
+          - pattern-inside: |
+              @$APP.$METHOD($PATH, ...)
+              def $VIEW(...): ...
+          - pattern: return $TEXT
+          - metavariable-regex:
+              metavariable: $TEXT
+              regex: '(?s).*<\w'
+          - focus-metavariable: $TEXT
+      - pattern: django.utils.safestring.mark_safe(...)
+      - pattern: markupsafe.Markup(...)
+      - pattern: flask.render_template_string(...)
+      - pattern: fastapi.responses.HTMLResponse(...)
+      - pattern: starlette.responses.HTMLResponse(...)

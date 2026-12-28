@@ -96,8 +96,8 @@ A small core and four kinds of plug-ins. The terminal command and the Claude con
 To add one, write a file in the kind's folder, with a class that sets `name` and writes the one method its
 `base.py` asks for. Then import it in that folder's `__init__.py`.
 
-The mistakes in `tests/practice_app` are there on purpose. A new rule needs a new mistake there, and a line for it
-in `expected.toml`.
+The mistakes in `tests/practice_apps` are there on purpose. A new rule needs a new mistake there, and a line for it
+in that app's `expected.toml`.
 
 ## Working on it
 
