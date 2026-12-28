@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-import shutil
 import subprocess
 from abc import abstractmethod
 from collections.abc import Mapping, Sequence
@@ -13,6 +12,7 @@ from pydantic import BaseModel, Field
 
 from paraxyte.exceptions.errors import ScanFailed, ScannerMissing
 from paraxyte.plugins import Plugin
+from paraxyte.programs.locate import locate
 from paraxyte.schemas import Finding, Project
 
 RULES = Path(__file__).parent.parent / "rules"
@@ -24,7 +24,7 @@ NO_REASONS: Mapping[int, str] = {}
 
 
 class ScannerSettings(BaseModel):
-    program: str = Field(default="", description="path of the program, when it is not on the PATH")
+    program: str = Field(default="", description="path of the program, to use another one")
 
 
 class Scanner(Plugin):
@@ -33,7 +33,7 @@ class Scanner(Plugin):
     kind = "scanner"
     registry: ClassVar = {}
     checks: ClassVar[str]           # in plain words, for the report
-    install_hint: ClassVar[str] = "pip install --force-reinstall paraxyte"
+    program: ClassVar[str] = ""     # the separate program it runs, if it needs one
     settings_model = ScannerSettings
     settings: ScannerSettings
 
@@ -41,12 +41,11 @@ class Scanner(Plugin):
     def scan(self, project: Project, timeout: int) -> list[Finding]:
         """Raises ScannerMissing or ScanFailed rather than returning a result that looks clean."""
 
-
-def find_program(name: str, configured: str, hint: str) -> str:
-    path = shutil.which(configured or name)
-    if not path:
-        raise ScannerMissing(f"{name} is not installed. Get it from {hint}")
-    return path
+    def find_program(self) -> str:
+        path = locate(self.program, self.settings.program)
+        if not path:
+            raise ScannerMissing(f"{self.program} is not installed. Run `paraxyte setup tools` to get it.")
+        return path
 
 
 def run_json(

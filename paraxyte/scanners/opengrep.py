@@ -3,21 +3,21 @@ from __future__ import annotations
 
 from typing import Any
 
-from paraxyte.scanners.base import RULES, SKIPPED_FOLDERS, Scanner, find_program, relative, run_json
+from paraxyte.scanners.base import RULES, SKIPPED_FOLDERS, Scanner, relative, run_json
 from paraxyte.schemas import Category, Finding, Project, Severity
 
 
 class Opengrep(Scanner):
     name = "opengrep"
     checks = "holes and slow queries in web frameworks"
-    install_hint = "https://github.com/opengrep/opengrep/releases"
+    program = "opengrep"
 
     def scan(self, project: Project, timeout: int) -> list[Finding]:
-        program = find_program(self.name, self.settings.program, self.install_hint)
         skipped = [f"--exclude={folder}" for folder in SKIPPED_FOLDERS]
         command = [
-            program, "scan", "--config", str(RULES), "--json", "--quiet", "--metrics=off",
-            "--disable-version-check", "--no-git-ignore", *skipped, ".",
+            self.find_program(), "scan", "--config", str(RULES), "--json", "--quiet",
+            # a .semgrepignore in the project could hide files from us, so look for a name nobody uses
+            "--no-git-ignore", "--semgrepignore-filename=.paraxyte-does-not-read-one", *skipped, ".",
         ]
         rows = run_json(command, project.root, timeout)["results"]
         return [self._finding(row, project) for row in rows]

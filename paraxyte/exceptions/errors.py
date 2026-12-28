@@ -32,3 +32,7 @@ class ScanFailed(ParaxyteError, RuntimeError):
 
 class SettingsError(ParaxyteError, ValueError):
     """The settings file has a mistake in it."""
+
+
+class DownloadFailed(ParaxyteError, OSError):
+    """A scanner's program could not be installed."""
