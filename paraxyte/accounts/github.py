@@ -20,7 +20,7 @@ from paraxyte.exceptions.errors import SignInFailed
 from paraxyte.schemas import DeviceCode, GithubSignIn
 from paraxyte.sources.github import friendly_errors
 
-CLIENT_ID = "CLIENT_ID_GOES_HERE"       # names the app and is public: it gives no access to anything
+CLIENT_ID = "Iv23liLIiePidtO0Lap1"       # names the app and is public: it gives no access to anything
 CODE_PAGE = "https://github.com/login/device"
 REPOSITORIES_PAGE = "https://github.com/apps/paraxyte/installations/new"
 
