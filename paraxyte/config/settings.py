@@ -17,7 +17,7 @@ from pydantic_settings import (
 )
 
 from paraxyte.exceptions.errors import SettingsError
-from paraxyte.schemas import Budget, PluginChoice
+from paraxyte.schemas import Budget, GithubSignIn, PluginChoice
 
 
 def home() -> Path:
@@ -41,6 +41,7 @@ class Settings(BaseSettings):
     sandbox: PluginChoice = PluginChoice(name="docker")
     reporters: list[PluginChoice] = _choices("terminal", "browser")
     github_token: SecretStr | None = Field(default=None, description="read-only, see .env.example")
+    github_sign_in: GithubSignIn | None = Field(default=None, description="made by `paraxyte setup github`")
     server_key: SecretStr | None = Field(default=None, description="made by `paraxyte setup server`")
     scan_timeout: int = Field(default=300, ge=10, le=3600, description="seconds for each scanner")
 

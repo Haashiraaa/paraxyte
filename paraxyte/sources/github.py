@@ -5,6 +5,7 @@ import re
 import tempfile
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import datetime
 from pathlib import Path
 from typing import IO, Any
 
@@ -12,7 +13,7 @@ import httpx
 from pydantic import BaseModel, SecretStr
 
 from paraxyte.exceptions.errors import SourceError
-from paraxyte.schemas import Project, ProjectChoice
+from paraxyte.schemas import GithubAccount, Project, ProjectChoice
 from paraxyte.sources.base import Source
 from paraxyte.sources.unpack import unpack
 
@@ -20,11 +21,14 @@ API = "https://api.github.com"
 MAX_DOWNLOAD = 200 * 1024 * 1024
 REPOSITORY = re.compile(r"(?:https://github\.com/)?([\w-]+/(?!\.+(?:/|$))[\w.-]+?)(?:\.git)?/?", re.ASCII)
 
-SIGN_IN = "Run `paraxyte setup github` to sign in."
+APP_TOKEN = "ghu_"      # how GitHub starts the tokens of a browser sign-in
+MAX_PAGES = 10          # of 100 repositories each
+
+SIGN_IN = "Run `paraxyte setup github` to connect."
 PROBLEMS = {
-    401: f"GitHub did not accept the token. It may have expired. {SIGN_IN}",
+    401: "GitHub did not accept the token. It may have expired. Run `paraxyte setup github --rotate` to connect again.",
     403: f"GitHub refused. The token may not allow this, or there were too many requests. {SIGN_IN}",
-    404: f"GitHub has no such repository, or it is private and the token cannot see it. {SIGN_IN}",
+    404: f"GitHub has no such repository, or it is private and Paraxyte may not read it. {SIGN_IN}",
     429: "GitHub got too many requests. Wait a few minutes and try again.",
 }
 
@@ -51,9 +55,18 @@ class Github(Source):
         if not self.settings.token:
             raise SourceError(f"to list your repositories, GitHub has to know who you are. {SIGN_IN}")
         with self._client() as client, friendly_errors():
+            if self.settings.token.get_secret_value().startswith(APP_TOKEN):
+                return [to_choice(row) for row in chosen_repositories(client)]
             answer = client.get("/user/repos", params={"sort": "pushed", "per_page": 100})
             check_answer(answer)
             return [to_choice(row) for row in answer.json()]
+
+    def account(self) -> GithubAccount:
+        """Whose token it is."""
+        with self._client() as client, friendly_errors():
+            answer = client.get("/user")
+            check_answer(answer)
+            return GithubAccount(answer.json()["login"], end_of(answer))
 
     def _client(self) -> httpx.Client:
         token = self.settings.token
@@ -76,6 +89,33 @@ def parse(target: str) -> str:
     if not found:
         raise SourceError(f"{target!r} is not a repository. Write it as owner/name.")
     return found[1]
+
+
+def chosen_repositories(client: httpx.Client) -> list[dict[str, Any]]:
+    """The ones the person let Paraxyte read when signing in, in their own account and in organizations."""
+    places = pages(client, "/user/installations", "installations")
+    rows = [row for place in places
+            for row in pages(client, f"/user/installations/{place['id']}/repositories", "repositories")]
+    return sorted(rows, key=lambda row: row["pushed_at"] or "", reverse=True)
+
+
+def pages(client: httpx.Client, path: str, key: str) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for page in range(1, MAX_PAGES + 1):
+        answer = client.get(path, params={"per_page": 100, "page": page})
+        check_answer(answer)
+        rows += answer.json()[key]
+        if len(rows) >= answer.json()["total_count"]:
+            break
+    return rows
+
+
+def end_of(answer: httpx.Response) -> datetime | None:
+    """GitHub says when a token ends as `2027-03-28 09:00:00 UTC`."""
+    try:
+        return datetime.fromisoformat(answer.headers["github-authentication-token-expiration"][:10])
+    except (KeyError, ValueError):
+        return None
 
 
 def to_choice(row: dict[str, Any]) -> ProjectChoice:

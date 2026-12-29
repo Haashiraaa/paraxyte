@@ -2,14 +2,16 @@
 from __future__ import annotations
 
 import shutil
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
+import httpx
 import pytest
 
 from paraxyte.config.settings import get_settings
 from paraxyte.schemas import Project
 
+Handler = Callable[[httpx.Request], httpx.Response]
 PRACTICE_APP = Path(__file__).parent / "practice_apps" / "flask_shop"
 
 
@@ -28,3 +30,15 @@ def practice(tmp_path: Path) -> Project:
     root = tmp_path / "build" / "tests" / "shop"
     shutil.copytree(PRACTICE_APP, root)
     return Project("shop", root.resolve())
+
+
+@pytest.fixture
+def answers(monkeypatch: pytest.MonkeyPatch) -> Callable[[Handler], None]:
+    """Sends every request to the given function in place of GitHub."""
+    real = httpx.Client
+
+    def use(handler: Handler) -> None:
+        transport = httpx.MockTransport(handler)
+        monkeypatch.setattr(httpx, "Client", lambda **kw: real(transport=transport, **kw))
+
+    return use

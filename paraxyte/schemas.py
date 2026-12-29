@@ -7,7 +7,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, SecretStr
 
 # never the project's own code: installed packages, version history and built files
 SKIPPED_FOLDERS = (
@@ -101,6 +101,39 @@ class ProjectChoice:
 
     target: str             # what `fetch()` takes
     about: str
+
+
+@dataclass(frozen=True)
+class Option:
+    """One line of a menu."""
+
+    value: str
+    label: str
+    about: str = ""
+
+
+@dataclass(frozen=True)
+class DeviceCode:
+    """What GitHub gives when someone starts to sign in."""
+
+    shown: str              # the person types this one on github.com
+    secret: str = field(repr=False)
+    interval: int           # seconds between two questions to GitHub
+    lasts: int              # seconds
+
+
+class GithubSignIn(BaseModel):
+    """A sign-in made in the browser."""
+
+    access: SecretStr
+    renewal: SecretStr      # works once, to get the next sign-in
+    expires: datetime       # when `access` ends
+
+
+@dataclass(frozen=True)
+class GithubAccount:
+    login: str
+    expires: datetime | None = None     # only some tokens say when they end
 
 
 @dataclass(frozen=True)

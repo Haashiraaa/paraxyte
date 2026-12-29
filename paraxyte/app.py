@@ -11,6 +11,7 @@ import paraxyte.reporters
 import paraxyte.sandboxes
 import paraxyte.scanners
 import paraxyte.sources  # noqa: F401  (importing the kinds registers their plug-ins)
+from paraxyte.accounts.github import current_token
 from paraxyte.config.settings import Settings
 from paraxyte.engine.fix import try_fix
 from paraxyte.engine.run import check, check_server
@@ -28,7 +29,7 @@ PAGE_TIMEOUT = 15       # seconds for each request to a server
 
 def find_source(github: bool, settings: Settings) -> Source:
     if github:
-        return Source.get("github")({"token": settings.github_token})
+        return Source.get("github")({"token": current_token()})
     return Source.from_choice(settings.source)
 
 

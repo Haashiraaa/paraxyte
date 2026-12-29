@@ -15,7 +15,7 @@ from paraxyte.config.settings import Settings, get_settings
 from paraxyte.exceptions.errors import ServerError
 from paraxyte.reporters.base import Reporter
 from paraxyte.schemas import Budget, PluginChoice, Report
-from paraxyte.scripts._pick import pick
+from paraxyte.scripts._pick import pick, pick_budget
 
 
 def parse(argv: list[str], settings: Settings) -> argparse.Namespace:
@@ -25,8 +25,7 @@ def parse(argv: list[str], settings: Settings) -> argparse.Namespace:
     where.add_argument("--server", action="store_true", help="look at a running site from the outside")
     where.add_argument("--github", action="store_true", help="check a repository on GitHub")
     parser.add_argument(
-        "--budget", type=Budget, choices=list(Budget), default=settings.budget,
-        help="what you can spend on fixes",
+        "--budget", type=Budget, choices=list(Budget), help=f"what you can spend on fixes (default: {settings.budget})",
     )
     parser.add_argument("--no-open", action="store_true", help="save the report without opening it")
     return parser.parse_args(argv)
@@ -42,11 +41,13 @@ def run(args: argparse.Namespace, settings: Settings) -> Report:
         if not args.project:
             raise ServerError("say which site, for example: paraxyte check --server shop.com")
         print("Looking...")
-        return check_live(args.project, args.budget, settings)
+        return check_live(args.project, args.budget or settings.budget, settings)
     source = find_source(args.github, settings)
-    target = args.project or (pick(source) if args.github else ".")
+    if args.github and not args.project:
+        args.project = pick(source)
+        args.budget = args.budget or pick_budget(settings.budget)
     print("Checking...")
-    return check_project(source, target, args.budget, settings)
+    return check_project(source, args.project or ".", args.budget or settings.budget, settings)
 
 
 def main(argv: list[str]) -> int:
