@@ -36,8 +36,12 @@ why. The report is not complete then.
 
 ## In the browser
 
-The full report opens by itself. Pick a dot, a line or a title to see what the problem is, the line of code, and how to
-fix it. The page runs no scripts and works offline.
+The full report opens by itself: the list on the left, your files in 3D in the middle, and the picked problem with its fix on
+the right. Pick a problem in the list, or click a file or a glowing line. Drag the picture to turn it. The numbers at the
+top show only one level.
+
+The page works offline and asks nothing of the internet. Only Paraxyte's own script can run in it, never code from your
+project.
 
 ![The report](../images/report.png)
 
