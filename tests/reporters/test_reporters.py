@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -7,7 +8,7 @@ import pytest
 
 from paraxyte.reporters.browser import Browser, render
 from paraxyte.reporters.terminal import Terminal
-from paraxyte.schemas import Budget, Explanation, Issue, Report, Severity, Skipped
+from paraxyte.schemas import Budget, CodeLine, Explanation, Issue, Report, Severity, Skipped
 from paraxyte.wording import verdict
 from tests.fakes import finding
 
@@ -28,7 +29,22 @@ def test_text_from_the_project_cannot_become_part_of_the_page():
 def test_the_page_asks_for_nothing_from_outside():
     page = render(make(title="A hole"))
     assert "default-src 'none'" in page
+    assert page.count("url(") == page.count("url(data:") + page.count("url(#")
     assert "http://" not in page and "https://" not in page and "<script" not in page
+
+
+def test_every_issue_can_be_picked_without_scripts():
+    report = make(title="A hole")
+    page = render(replace(report, issues=report.issues * 3))
+    for number in (1, 2, 3):
+        assert f'id="issue-{number}"' in page and f"#issue-{number}:target" in page
+        assert f'href="#issue-{number}"' in page and f'<article class="pick pick-{number}' in page
+
+
+def test_a_file_with_an_issue_is_drawn():
+    report = make(line=2)
+    drawn = render(replace(report, shapes={"app.py": [CodeLine(0, 20), CodeLine(4, 30)]}))
+    assert 'class="lifted"' in drawn and 'class="lifted"' not in render(report)
 
 
 def test_paid_options_only_when_the_budget_allows():

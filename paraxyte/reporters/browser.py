@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 import webbrowser
+from base64 import b64encode
 from pathlib import Path
 
 from haashi.utility import FileHandler
@@ -10,9 +11,12 @@ from jinja2 import Environment, PackageLoader, StrictUndefined
 from pydantic import BaseModel
 
 from paraxyte.config.settings import home
+from paraxyte.reporters import radar
 from paraxyte.reporters.base import Reporter
 from paraxyte.schemas import Budget, Category, Report, Severity
 from paraxyte.wording import limits, plural, verdict, where
+
+FONTS = Path(__file__).parent / "fonts"
 
 
 class BrowserSettings(BaseModel):
@@ -52,6 +56,10 @@ def render(report: Report) -> str:
     )
     return pages.get_template("report.html").render(
         report=report,
+        radar=radar,
+        spots=radar.spots(report),
+        files=list(dict.fromkeys(issue.finding.file for issue in report.issues)),
+        font=font,
         verdict=verdict(report),
         limits=limits,
         where=where,
@@ -60,3 +68,8 @@ def render(report: Report) -> str:
         categories=[c for c in Category if any(i.finding.category is c for i in report.issues)],
         show_paid=report.budget is not Budget.FREE,
     )
+
+
+def font(name: str) -> str:
+    """The font itself, inside the page, so that opening a report asks nothing of the internet."""
+    return b64encode((FONTS / f"{name}.woff2").read_bytes()).decode()
