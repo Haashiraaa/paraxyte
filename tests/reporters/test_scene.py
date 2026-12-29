@@ -29,3 +29,9 @@ def test_a_long_file_is_squeezed_and_its_last_line_still_has_a_row():
 
 def test_an_issue_without_a_line_has_no_row():
     assert [i["row"] for i in scene(report([CodeLine(0, 5)], {"line": 0}, {"line": 5000}))["issues"]] == [-1, -1]
+
+
+def test_a_page_of_a_site_is_named_without_the_site():
+    pages = ("https://shop.test", "https://shop.test/.env", "http://localhost:8443/")
+    drawn = scene(report([], *({"file": page, "line": 0} for page in pages)))
+    assert [file["name"] for file in drawn["files"]] == ["shop.test", "/.env", "localhost:8443/"]

@@ -3,7 +3,7 @@
 {
   const COLOR = { critical: [98, 240, 223], high: [171, 139, 255], medium: [138, 156, 255], low: [182, 171, 205] };
   const VIOLET = [140, 112, 255], AQUA = COLOR.critical, WHITE = [255, 255, 255];
-  const RADIUS = 1.75, EDGE = 2.95, YAW = -.55, PITCH = .24;
+  const RADIUS = 1.75, EDGE = 2.95, TOP = 3.27, YAW = -.55, PITCH = .24;
   const MOST = 7;               // files on the platform at once
   const FULL = Math.PI * 2;
   const rgba = (c, alpha) => `rgba(${c[0]},${c[1]},${c[2]},${alpha})`;
@@ -116,11 +116,22 @@
 
     // ---- from 3D to the screen ----
 
+    tilt(y, front) {
+      const near = y * Math.sin(this.pitch) + front * Math.cos(this.pitch);
+      return { up: y * Math.cos(this.pitch) - front * Math.sin(this.pitch), near, grow: 9 / (9 - near) };
+    }
     point([x, y, z]) {
       const right = x * Math.cos(this.yaw) + z * Math.sin(this.yaw), front = z * Math.cos(this.yaw) - x * Math.sin(this.yaw);
-      const up = (y - 1) * Math.cos(this.pitch) - front * Math.sin(this.pitch), near = (y - 1) * Math.sin(this.pitch) + front * Math.cos(this.pitch);
-      const scale = this.zoom * 9 / (9 - near);
-      return [this.width / 2 + right * scale, this.height / 2 - up * scale, scale, near];
+      const { up, near, grow } = this.tilt(y, front), scale = this.zoom * grow;
+      return [this.width / 2 + right * scale, this.middle - up * scale, scale, near];
+    }
+    // as large as the space allows, with the name above the picked file and the whole platform in sight
+    fit() {
+      const above = 34, below = 12;         // pixels
+      const heights = [[TOP, RADIUS - .6], [TOP, RADIUS + .5], [0, -EDGE - .1], [-.1, EDGE + .1]].map(place => { const { up, grow } = this.tilt(...place); return up * grow; });
+      const top = Math.max(...heights), bottom = Math.min(...heights), room = this.height - above - below;
+      this.zoom = Math.min(this.width / 6.3, room / (top - bottom));
+      this.middle = above + (room - (top - bottom) * this.zoom) / 2 + top * this.zoom;
     }
     trace(points, close) {
       this.g.beginPath();
@@ -145,7 +156,7 @@
       g.clearRect(0, 0, this.width, this.height);
       g.lineJoin = g.lineCap = "round";
       g.globalCompositeOperation = "lighter";
-      this.zoom = Math.min(this.width / 6.3, this.height / 4.6);
+      this.fit();
       this.hits = [];
       this.platform();
       if (this.files.length) this.standing();
@@ -190,8 +201,8 @@
         return { file, index, steps, angle: steps / this.spots * FULL, live: index === live };
       }).filter(one => Math.abs(one.steps) <= this.spots / 2);
       for (const one of all) one.depth = this.point([Math.sin(one.angle - this.yaw * .55), 0, Math.cos(one.angle - this.yaw * .55)])[3];
-      for (const one of all.sort((a, b) => a.depth - b.depth)) labels.push(this.stand(one));
-      this.names(labels);
+      for (const one of all.sort((a, b) => a.depth - b.depth)) labels.push({ ...this.stand(one), next: Math.abs(one.steps) < 1.5 });
+      this.names(labels.filter(label => label.live || label.next));      // further back they would lie on other files
     }
 
     stand({ file, index, angle, live }) {
@@ -206,7 +217,7 @@
       const mine = this.issues.map((issue, i) => i).filter(i => this.issues[i].file === index), first = mine.find(i => this.shown(i));
       const [x, y] = this.point(put(0, height + .13, 0)), [left] = this.point(put(-width / 2, height, 0)), [right] = this.point(put(width / 2, height, 0));
       if (!live && first !== undefined) { const [a, b, scale] = this.point(put(0, height / 2, 0)); this.hits.push({ issue: first, x: a, y: b, size: width * .4 * scale }); }
-      return { name: file.name, count: mine.length, x, y, live, left: Math.min(left, right), right: Math.max(left, right) };
+      return { name: file.name, count: mine.length, x, y: Math.max(18, y), live, left: Math.min(left, right), right: Math.max(left, right) };
     }
 
     // one file as a block of glass, with its lines on the front
