@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.1](https://github.com/Haashiraaa/paraxyte/compare/v0.13.0...v0.13.1) (2026-12-29)
+
+
+### Bug fixes
+
+* say clearly how to get the design checks running ([#35](https://github.com/Haashiraaa/paraxyte/issues/35)) ([9f64d6d](https://github.com/Haashiraaa/paraxyte/commit/9f64d6de0a6e1828b6819e817b5749679d773ec1))
+
 ## [0.13.0](https://github.com/Haashiraaa/paraxyte/compare/v0.12.2...v0.13.0) (2026-12-29)
 
 
