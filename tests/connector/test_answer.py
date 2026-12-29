@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from paraxyte.connector.answer import MAX_ISSUES, to_answer
-from paraxyte.schemas import Budget, Explanation, Issue, Report
+from paraxyte.schemas import Budget, Explanation, Issue, Note, Report
 from tests.fakes import FINDING
 
 ISSUE = Issue(FINDING, ("a", "b"), "", Explanation("problem", "risk", "fix", paid_option="vault"))
@@ -27,3 +27,8 @@ def test_a_long_list_is_cut_and_says_so():
 
 def test_empty_values_are_left_out():
     assert "code" not in answer(Budget.FREE)["issues"][0]
+
+
+def test_claude_gets_the_notes():
+    report = Report("shop", datetime.now(UTC), Budget.FREE, [], notes=[Note("osv", "checked mcp 2.4.1")])
+    assert to_answer(report, Path("report.html"))["good_to_know"] == ["checked mcp 2.4.1"]

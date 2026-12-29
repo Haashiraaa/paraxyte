@@ -18,6 +18,7 @@ def to_answer(report: Report, saved: Path) -> dict[str, Any]:
         "budget": report.budget.value,
         "checks_that_ran": report.ran,
         "checks_that_did_not_run": [not_checked(skipped) for skipped in report.skipped],
+        "good_to_know": [note.text for note in report.notes],
         "issues": [to_row(issue, paid) for issue in report.issues[:MAX_ISSUES]],
         "less_serious_issues_left_out": max(0, len(report.issues) - MAX_ISSUES),
         "full_report": str(saved),

@@ -9,7 +9,7 @@ import pytest
 from paraxyte.exceptions.errors import ScannerMissing
 from paraxyte.scanners import gitleaks, opengrep, osv
 from paraxyte.scanners.base import Scanner
-from paraxyte.schemas import Project, Severity
+from paraxyte.schemas import Finding, Project, Severity
 
 PROJECT = Project("shop", Path("/shop"))
 
@@ -37,6 +37,10 @@ def osv_answer(score: str, *vulnerabilities: dict[str, Any]) -> dict[str, Any]:
     return {"results": [{"source": {"path": "/shop/requirements.txt"}, "packages": [package]}]}
 
 
+def first_problem() -> Finding:
+    return next(found for found in osv.Osv().scan(PROJECT, 9) if isinstance(found, Finding))
+
+
 def test_gitleaks(monkeypatch: pytest.MonkeyPatch):
     answer(monkeypatch, gitleaks, [leak("pay.py"), leak(".env"), leak("node_modules/x/y.js")])
     pay, env = gitleaks.Gitleaks().scan(PROJECT, 9)
@@ -56,19 +60,19 @@ def test_a_committed_env_file_has_leaked(monkeypatch: pytest.MonkeyPatch):
 )
 def test_osv_severity(monkeypatch: pytest.MonkeyPatch, score: str, severity: str):
     answer(monkeypatch, osv, osv_answer(score, fixed_in("1.0")))
-    assert osv.Osv().scan(PROJECT, 9)[0].severity == severity
+    assert first_problem().severity == severity
 
 
 def test_osv_names_the_version_that_fixes_everything(monkeypatch: pytest.MonkeyPatch):
     answer(monkeypatch, osv, osv_answer("9.8", fixed_in("0.12.3"), fixed_in("2.2.5", "2.10.1")))
-    assert osv.Osv().scan(PROJECT, 9)[0].advice == "Upgrade flask to 2.10.1 or newer."
+    assert first_problem().advice == "Upgrade flask to 2.10.1 or newer."
 
 
 def test_osv_admits_when_there_is_no_fix(monkeypatch: pytest.MonkeyPatch):
     answer(monkeypatch, osv, osv_answer("9.8", fixed_in("1.0"), fixed_in()))
-    assert "no fix yet" in osv.Osv().scan(PROJECT, 9)[0].advice
+    assert "no fix yet" in first_problem().advice
     answer(monkeypatch, osv, osv_answer("9.8", fixed_in()))
-    assert "Look for a replacement" in osv.Osv().scan(PROJECT, 9)[0].advice
+    assert "Look for a replacement" in first_problem().advice
 
 
 @pytest.mark.parametrize("kind", [gitleaks.Gitleaks, opengrep.Opengrep, osv.Osv])

@@ -30,6 +30,8 @@ class Terminal(Reporter):
             print(issue_line(issue))
         for skipped in report.skipped:
             print(f"\nNot checked: {skipped.checks} ({skipped.scanner}). {printable(skipped.reason)}")
+        for note in report.notes:
+            print(f"\n{printable(note.text)}")
 
 
 def issue_line(issue: Issue) -> str:

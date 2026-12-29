@@ -8,7 +8,7 @@ import pytest
 
 from paraxyte.reporters.browser import Browser, render
 from paraxyte.reporters.terminal import Terminal
-from paraxyte.schemas import Budget, CodeLine, Explanation, Issue, Report, Severity, Skipped
+from paraxyte.schemas import Budget, CodeLine, Explanation, Issue, Note, Report, Severity, Skipped
 from paraxyte.wording import verdict
 from tests.fakes import finding
 
@@ -80,6 +80,14 @@ def test_terminal_shows_what_was_skipped_and_cleans_control_codes(capsys: pytest
     shown = capsys.readouterr().out
     assert "Not checked: packages (osv). no internet" in shown
     assert "\x1b" not in shown
+
+
+def test_notes_are_shown_and_do_not_change_the_verdict(capsys: pytest.CaptureFixture[str]):
+    report = replace(make(), notes=[Note("osv", "checked <mcp> 2.4.1")])
+    Terminal().show(report)
+    assert "checked <mcp> 2.4.1" in capsys.readouterr().out
+    assert "checked &lt;mcp&gt; 2.4.1" in render(report)
+    assert verdict(report) == "No serious issues found."
 
 
 def test_browser_saves_the_page_and_opens_it(own_home: Path, monkeypatch: pytest.MonkeyPatch):

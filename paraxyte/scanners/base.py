@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 from paraxyte.exceptions.errors import ScanFailed, ScannerMissing
 from paraxyte.plugins import Plugin
 from paraxyte.programs.locate import locate
-from paraxyte.schemas import SKIPPED_FOLDERS, Finding, Project
+from paraxyte.schemas import SKIPPED_FOLDERS, Finding, Note, Project
 
 RULES = Path(__file__).parent.parent / "rules"
 
@@ -33,8 +33,10 @@ class Scanner(Plugin):
     settings: ScannerSettings
 
     @abstractmethod
-    def scan(self, project: Project, timeout: int) -> list[Finding]:
-        """Raises ScannerMissing or ScanFailed rather than returning a result that looks clean."""
+    def scan(self, project: Project, timeout: int) -> Sequence[Finding | Note]:
+        """Raises ScannerMissing or ScanFailed rather than returning a result that looks clean.
+
+        A note says how the check was done, for when that is easy to get wrong."""
 
     def find_program(self) -> str:
         path = locate(self.program, self.settings.program)

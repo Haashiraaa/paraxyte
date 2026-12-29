@@ -249,6 +249,14 @@ class Skipped:
 
 
 @dataclass(frozen=True)
+class Note:
+    """Something to know about how a check was done. Not a problem."""
+
+    scanner: str
+    text: str
+
+
+@dataclass(frozen=True)
 class Report:
     """`project` is a server's address when `live` is true."""
 
@@ -258,6 +266,7 @@ class Report:
     issues: list[Issue] = field(default_factory=list)
     skipped: list[Skipped] = field(default_factory=list)
     ran: list[str] = field(default_factory=list)
+    notes: list[Note] = field(default_factory=list)
     live: bool = False
     shapes: dict[str, list[CodeLine]] = field(default_factory=dict)     # of each file with an issue
 
