@@ -28,6 +28,7 @@ class Scanner(Plugin):
     kind = "scanner"
     registry: ClassVar = {}
     checks: ClassVar[str]           # in plain words, for the report
+    languages: ClassVar[tuple[str, ...]] = ()       # whose code it reads, as named in paraxyte/languages.py. Empty for any file
     program: ClassVar[str] = ""     # the separate program it runs, if it needs one
     settings_model = ScannerSettings
     settings: ScannerSettings

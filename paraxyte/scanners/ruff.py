@@ -24,6 +24,7 @@ SEVERITIES = {
 class Ruff(Scanner):
     name = "ruff"
     checks = "bugs and slow code"
+    languages = ("Python",)
 
     def scan(self, project: Project, timeout: int) -> list[Finding]:
         # -P: the project's own files must never be imported in place of ruff's

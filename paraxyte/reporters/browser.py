@@ -15,7 +15,7 @@ from paraxyte.config.settings import home
 from paraxyte.reporters.base import Reporter
 from paraxyte.reporters.scene import scene
 from paraxyte.schemas import Budget, Report, Severity
-from paraxyte.wording import limits, not_run, plural, verdict, where
+from paraxyte.wording import limits, not_read, not_run, plural, verdict, where
 
 FONTS = Path(__file__).parent / "fonts"
 SCRIPT = Path(__file__).parent / "templates" / "scene.js"
@@ -68,6 +68,7 @@ def render(report: Report) -> str:
         where=where,
         plural=plural,
         not_run=not_run(report.skipped),
+        not_read=not_read(report),
         severities=list(Severity),
         show_paid=report.budget is not Budget.FREE,
     )

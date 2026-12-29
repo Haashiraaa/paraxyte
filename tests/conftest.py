@@ -8,6 +8,7 @@ from pathlib import Path
 import httpx
 import pytest
 
+from paraxyte import newer
 from paraxyte.config.settings import get_settings
 from paraxyte.schemas import Project
 
@@ -19,6 +20,7 @@ PRACTICE_APP = Path(__file__).parent / "practice_apps" / "flask_shop"
 def own_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
     home = tmp_path / "home"
     monkeypatch.setenv("PARAXYTE_HOME", str(home))
+    monkeypatch.setattr(newer, "ask", lambda: None)       # no test asks PyPI
     get_settings.cache_clear()
     yield home
     get_settings.cache_clear()

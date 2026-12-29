@@ -49,6 +49,7 @@
     </div>
     {% endif %}
     {% if not_run %}<p class="missed"><a href="#skipped">{{ not_run }}</a></p>{% endif %}
+    {% if not_read %}<p class="missed"><a href="#languages">{{ not_read }}</a></p>{% endif %}
   </div>
 
   {% for issue in report.issues %}<i class="target" id="issue-{{ loop.index }}"></i>{% endfor %}
@@ -102,6 +103,16 @@
   </section>
   {% endif %}
 
+  {% if report.unread %}
+  <section class="skipped" id="languages">
+    <h2>{{ plural(report.unread | length, "language") }} not checked</h2>
+    <p>{{ not_read }} Passwords, keys and packages are looked for in every language.</p>
+    <ul>
+      {% for line in report.advice %}<li>{{ line }}</li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
   {% if report.notes %}
   <section class="notes">
     <h2>Good to know</h2>
@@ -110,7 +121,7 @@
   {% endif %}
 
   <footer class="quiet">
-    {% if report.ran %}Checks that ran: {{ report.ran | join(", ") }}. {% endif %}{{ limits(report) }}
+    {% if report.languages %}Languages that were checked: {{ report.languages | selectattr("checked") | map(attribute="name") | join(", ") or "none" }}. {% endif %}{% if report.ran %}Checks that ran: {{ report.ran | join(", ") }}. {% endif %}{{ limits(report) }}
   </footer>
 </main>
 {# numbers and file names for the picture. This is data and never runs, and tojson escapes it for the page #}

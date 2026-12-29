@@ -7,6 +7,7 @@ The scanners run on your computer. Your code is not sent to the makers of Paraxy
 | When | What goes | To |
 |---|---|---|
 | every check of code | names and versions of your project's packages | osv.dev and deps.dev, both run by Google |
+| a project has a language that Paraxyte can't check | a question for the newest version of Paraxyte, and nothing about the project | PyPI |
 | `paraxyte setup tools` | nothing but the download itself | GitHub |
 | `paraxyte setup browser` | nothing but the download itself | Playwright's download servers, run by Microsoft |
 | you check a GitHub repository | your GitHub connection, if you made one | GitHub |

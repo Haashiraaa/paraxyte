@@ -57,7 +57,8 @@ It works: the problem is gone, nothing new was found, and the project's tests pa
 | Security holes, bugs and slow code | Yes, and it knows Flask, Django and FastAPI best | Not yet |
 | A running site | Yes | Yes, whatever it is built with |
 
-Every check is a [plug-in](https://github.com/Haashiraaa/paraxyte/blob/main/docs/plug-ins.md), so a new language is one more scanner. Want yours in? Add it.
+Every check is a [plug-in](https://github.com/Haashiraaa/paraxyte/blob/main/docs/plug-ins.md), so a new language is one more scanner.
+A report names the languages it could not check, and `paraxyte setup plugin go` starts a scanner of your own.
 
 ## Why Paraxyte
 

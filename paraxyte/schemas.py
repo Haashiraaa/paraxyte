@@ -253,6 +253,15 @@ class Note:
 
 
 @dataclass(frozen=True)
+class Language:
+    """A programming language that the project uses."""
+
+    name: str
+    files: int
+    checked: bool       # a scanner reads it
+
+
+@dataclass(frozen=True)
 class Report:
     """`project` is a server's address when `live` is true."""
 
@@ -263,8 +272,14 @@ class Report:
     skipped: list[Skipped] = field(default_factory=list)
     ran: list[str] = field(default_factory=list)
     notes: list[Note] = field(default_factory=list)
+    languages: list[Language] = field(default_factory=list)     # the most used first
+    advice: list[str] = field(default_factory=list)             # what to do about the languages nobody checked
     live: bool = False
     shapes: dict[str, list[CodeLine]] = field(default_factory=dict)     # of each file with an issue
+
+    @property
+    def unread(self) -> list[Language]:
+        return [language for language in self.languages if not language.checked]
 
     def count(self, severity: Severity) -> int:
         return sum(issue.finding.severity is severity for issue in self.issues)

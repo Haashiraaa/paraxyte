@@ -34,6 +34,7 @@ QUOTED = re.compile(r"'(.*)'", re.DOTALL)
 class Bandit(Scanner):
     name = "bandit"
     checks = "security holes in Python"
+    languages = ("Python",)
 
     def scan(self, project: Project, timeout: int) -> list[Finding]:
         skipped = ",".join(f"*/{folder}/*" for folder in (*SKIPPED_FOLDERS, "tests"))

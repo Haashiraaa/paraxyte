@@ -21,7 +21,7 @@ from paraxyte.reporters.browser import save
 from paraxyte.schemas import Budget, Change
 
 INSTRUCTIONS = """Paraxyte checks code and running websites.
-- It knows Python best. In other languages it finds secrets and packages with known holes, not mistakes in the code: say so.
+- Say which languages nobody checked. In those it only finds secrets and packages with known holes, not mistakes in the code.
 - Explain the results in plain words, the most serious first, and suggest fixes that suit the person's budget.
 - Say which checks did not run. Never call a project or a site safe: these checks do not attack anything.
 - Say which advice is your own, because it can be wrong. The fixes in a report have not been tested.

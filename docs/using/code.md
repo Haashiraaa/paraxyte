@@ -16,9 +16,20 @@ When a scanner is missing or fails, the others still run, and the report says wh
 
 ## Other languages
 
-Gitleaks reads every file, and OSV-Scanner also reads lock files such as `package-lock.json`. The other three only know
-Python for now. **So a clean report on a project in another language says nothing about mistakes in its code.** A new language
-is one more [plug-in](../plug-ins.md).
+Paraxyte first looks at which languages a project uses, and only runs the scanners that know them. Gitleaks and OSV-Scanner
+help with every language: they find passwords, keys and packages with holes. The other three only know Python for now.
+
+A language that no scanner knows is named in the report, with what you can do about it:
+
+```
+No serious issues found, but not everything was checked.
+Not checked for mistakes: Go (12 files).
+
+No version of Paraxyte checks Go yet, but you can add a scanner of your own. Start one with: paraxyte setup plugin go
+```
+
+When a newer Paraxyte can check it, the report says that instead. See [Plug-ins](../plug-ins.md#a-scanner-just-for-you) for
+adding your own. HTML, CSS, SQL and settings files are not counted as languages.
 
 ## Packages
 
