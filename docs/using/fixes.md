@@ -1,11 +1,11 @@
-# Try a fix first
+# Trying fixes
 
 Claude can try a fix with Paraxyte before you use it. Paraxyte copies your project twice, changes one
 copy, then scans both and runs your project's own tests on both. Your project itself is not changed.
 
-## Turn it on
+## Without Docker
 
-You need Claude [connected](../README.md#with-claude). Then choose where the tests run:
+You need Claude [connected](claude.md). Then choose where the tests run:
 
 ```bash
 paraxyte setup sandbox computer     # on this computer, no Docker needed
@@ -15,7 +15,7 @@ paraxyte setup sandbox              # says which one is used now
 
 Ask Claude: "Fix this in my shop project, and test it with Paraxyte."
 
-## With or without Docker
+## What is different without Docker
 
 | | On this computer | In Docker |
 |---|---|---|
@@ -54,13 +54,13 @@ Measured without Docker, on Linux with 4 processor cores. A slower computer take
 
 Most of the memory goes to the scanners, not to the tests. The scanners take another 236 MB of disk, once.
 
-## What it can't do yet
+## What does not work yet
 
-- Read packages from Poetry's own table, `setup.py`, or a list inside another list (`-r base.txt`). The tests
+- Packages from Poetry's own table, `setup.py`, or a list inside another list (`-r base.txt`). The tests
   then fail on both copies with `No module named ...`.
-- Run tests that need a database server, or a value from `.env`.
-- Run projects that must be installed themselves, such as ones that ask for their own version number.
-- Run very old packages on a new Python. `flask==0.12` installs on Python 3.13, but does not start.
+- Tests that need a database server, or a value from `.env`.
+- Projects that must be installed themselves, such as ones that ask for their own version number.
+- Very old packages on a new Python. `flask==0.12` installs on Python 3.13, but does not start.
 
 ## Good to know
 
