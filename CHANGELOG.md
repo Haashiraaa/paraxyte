@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/Haashiraaa/paraxyte/compare/v0.11.0...v0.12.0) (2026-12-29)
+
+
+### Features
+
+* install with pipx, and an install guide ([#26](https://github.com/Haashiraaa/paraxyte/issues/26)) ([12acf4b](https://github.com/Haashiraaa/paraxyte/commit/12acf4b77f2b30251403c9ddd01cd5c26b09c062))
+
 ## [0.11.0](https://github.com/Haashiraaa/paraxyte/compare/v0.10.0...v0.11.0) (2026-12-29)
 
 
