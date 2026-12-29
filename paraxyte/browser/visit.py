@@ -4,6 +4,7 @@ It needs the `design` extra. The browser is the one from `paraxyte setup browser
 from __future__ import annotations
 
 import shutil
+import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -16,11 +17,18 @@ if TYPE_CHECKING:
     from playwright.sync_api import Browser, Page, Playwright
 
 FOLDER = Path(__file__).parent
-INSTALL = "Run `pipx install --force \"paraxyte[design]\"`, then `paraxyte setup browser`."
 INSTALLED = ("chromium", "chromium-browser", "google-chrome", "google-chrome-stable")
 SETTLE = 3000               # milliseconds a page gets to finish after it has loaded
 SIZES = (ScreenSize("phone", 390, 844), ScreenSize("computer", 1280, 800))
 LEVELS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]       # what laws usually ask for
+
+
+def install_command() -> str:
+    """Adds the `design` extra to the copy of Paraxyte that is running: a person can have several."""
+    if (Path(sys.prefix) / "pipx_metadata.json").is_file():
+        return 'pipx install --force "paraxyte[design]"'
+    python = f'"{sys.executable}"' if " " in sys.executable else sys.executable
+    return f'{python} -m pip install "paraxyte[design]"'
 
 
 def view_page(url: str, timeout: int, program: str = "") -> list[PageView]:
@@ -28,7 +36,7 @@ def view_page(url: str, timeout: int, program: str = "") -> list[PageView]:
     try:
         from playwright.sync_api import Error, sync_playwright
     except ImportError as exc:
-        raise ScannerMissing(f"it needs a browser. {INSTALL}") from exc
+        raise ScannerMissing(f"it needs a browser. Run `{install_command()}`, then `paraxyte setup browser`.") from exc
     try:
         with sync_playwright() as playwright, start(playwright, program) as browser:
             return [view(browser, url, size, timeout) for size in SIZES]

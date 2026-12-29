@@ -10,6 +10,10 @@ paraxyte setup tools
 
 **`paraxyte: command not found`**: run `pipx ensurepath`, then open a new terminal.
 
+**It asks for `paraxyte[design]` again after you installed it**: you have two copies of Paraxyte, and the other one is
+running. `which paraxyte` (on Windows `where paraxyte`) shows which. If your prompt starts with `(venv)`, run `deactivate`
+to use the one from `pipx`.
+
 **`externally-managed-environment`**: you used `pip`. Use `pipx`, as in [Step 1](1-install.md).
 
 ## Checking
