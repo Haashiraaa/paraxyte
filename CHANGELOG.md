@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/Haashiraaa/paraxyte/compare/v0.14.2...v0.15.0) (2026-12-29)
+
+
+### Features
+
+* say which package versions were checked ([#43](https://github.com/Haashiraaa/paraxyte/issues/43)) ([267524b](https://github.com/Haashiraaa/paraxyte/commit/267524ba648235ae9a8407ba6598d32392a93c7e))
+
 ## [0.14.2](https://github.com/Haashiraaa/paraxyte/compare/v0.14.1...v0.14.2) (2026-12-29)
 
 
