@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.1](https://github.com/Haashiraaa/paraxyte/compare/v0.12.0...v0.12.1) (2026-12-29)
+
+
+### Bug fixes
+
+* stop what a project's tests leave running ([#27](https://github.com/Haashiraaa/paraxyte/issues/27)) ([0855254](https://github.com/Haashiraaa/paraxyte/commit/08552541a466a8c1feb04df77b9f14fabf4855b6))
+
 ## [0.12.0](https://github.com/Haashiraaa/paraxyte/compare/v0.11.0...v0.12.0) (2026-12-29)
 
 
