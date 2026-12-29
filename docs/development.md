@@ -34,7 +34,8 @@ paraxyte/
   app.py         starts a check, for the terminal and for Claude
   engine/        the core: runs the scanners, merges what they find, tries a fix on a copy
   sources/       local.py, github.py                 scanners/    opengrep, bandit, ruff, osv, gitleaks
-  probes/        encryption, headers, exposed, design    sandboxes/   docker.py, computer.py
+  probes/        encryption, headers, exposed, secrets, design
+  sandboxes/     docker.py, computer.py
   explainers/    standard.py, its words in standard.toml
   reporters/     terminal.py, browser.py, scene.py, and the page in templates/ (scene.js draws the 3D picture)
   rules/         our own rules for Opengrep

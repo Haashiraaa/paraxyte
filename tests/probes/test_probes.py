@@ -99,6 +99,23 @@ REAL = {
     "/console": "<script>var __debugger__</script>",
     "/server-status": "<title>Apache Status</title><h1>Apache Server Status for shop</h1>",
     "/openapi.json": '{"openapi":"3.1.0"}',
+    "/.env.production": "SECRET_KEY=abc\n",
+    "/.env.local": "SECRET_KEY=abc\n",
+    "/.env.backup": "export SECRET_KEY=abc\n",
+    "/.aws/credentials": "[default]\naws_access_key_id = abc\n",
+    "/credentials.json": '{"type": "service_account", "private_key": "abc"}',
+    "/id_rsa": "-----BEGIN OPENSSH PRIVATE KEY-----\nabc",
+    "/server.key": "-----BEGIN PRIVATE KEY-----\nabc",
+    "/local_settings.py": "DEBUG = True\n",
+    "/main.py": "from fastapi import FastAPI\n",
+    "/compose.yaml": "services:\n  db:\n",
+    "/backup.zip": b"PK\x03\x04\x14\x00",
+    "/backup.tar.gz": b"\x1f\x8b\x08\x00\xff",
+    "/database.sql": "INSERT INTO users VALUES (1);",
+    "/db.sql": "-- MySQL database dump",
+    "/database.db": "SQLite format 3\0",
+    "/users.csv": "id,Full name,e-mail\n1,Ada,ada@shop.test\n",
+    "/debug.log": "2026-01-02 03:04:05 ERROR no such user\n",
 }
 
 

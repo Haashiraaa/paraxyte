@@ -38,7 +38,7 @@ def limits(report: Report) -> str:
 
 
 def plural(count: int, noun: str) -> str:
-    return f"{count} {noun}" if count == 1 else f"{count} {noun}s"
+    return f"{count} {noun}" if count == 1 else f"{count} {noun.replace(' or ', 's or ')}s"
 
 
 def where(finding: Finding) -> str:
