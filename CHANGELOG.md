@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.0](https://github.com/Haashiraaa/paraxyte/compare/v0.17.2...v0.18.0) (2026-12-29)
+
+
+### Features
+
+* name the languages nobody checked, and add scanners of your own ([#53](https://github.com/Haashiraaa/paraxyte/issues/53)) ([c2ea87e](https://github.com/Haashiraaa/paraxyte/commit/c2ea87ec35c22358735ada2566a16ddb43fac435))
+
 ## [0.17.2](https://github.com/Haashiraaa/paraxyte/compare/v0.17.1...v0.17.2) (2026-12-29)
 
 
