@@ -32,7 +32,8 @@ def test_the_newest_version_that_fits(line: str, expected: str):
 
 
 def test_the_same_version_is_looked_up_once():
-    assert pin_all(["mcp>=2.4,<3", "mcp==2.10.1"]) == ["mcp==2.10.1"]
+    assert pin_all(["mcp>=2.4,<3", "mcp==2.10.1"]) == {"mcp>=2.4,<3": "mcp==2.10.1", "mcp==2.10.1": "mcp==2.10.1"}
+    assert in_turns(["mcp==2.10.1", "mcp==2.10.1"]) == [["mcp==2.10.1"]]
 
 
 def test_two_versions_of_one_package_are_looked_up_apart():
@@ -42,5 +43,5 @@ def test_two_versions_of_one_package_are_looked_up_apart():
 def test_the_limits_in_a_list_are_kept(tmp_path: Path):
     path = tmp_path / "requirements.txt"
     path.write_text("# mine\n-r other.txt\nPydantic_Settings>=2,<3\n")
-    assert as_written(path, ["pydantic-settings", "flask"]) == ["Pydantic_Settings>=2,<3", "flask"]
-    assert as_written(tmp_path / "Pipfile", ["flask"]) == ["flask"]
+    assert as_written(path) == {"pydantic-settings": "Pydantic_Settings>=2,<3"}
+    assert as_written(tmp_path / "Pipfile") == {}

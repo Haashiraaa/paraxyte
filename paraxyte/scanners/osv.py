@@ -14,8 +14,8 @@ from packaging.utils import canonicalize_name
 from paraxyte.exceptions.errors import ScanFailed
 from paraxyte.scanners.base import Scanner, relative, run_json
 from paraxyte.scanners.listed import listed_packages
-from paraxyte.scanners.newest import as_written, in_turns, parse, pin_all
-from paraxyte.schemas import Category, Finding, Project, Severity
+from paraxyte.scanners.newest import as_written, in_turns, is_range, parse, pin_all
+from paraxyte.schemas import Category, Finding, Note, Project, Severity
 
 # when nothing can be looked up, that must not look like a clean result
 NO_LIST = "it found no list of packages it can read, such as requirements.txt, pyproject.toml or a lock file."
@@ -28,26 +28,43 @@ class Osv(Scanner):
     checks = "packages with known security holes"
     program = "osv-scanner"
 
-    def scan(self, project: Project, timeout: int) -> list[Finding]:
+    def scan(self, project: Project, timeout: int) -> list[Finding | Note]:
         rows = self._look_up(["-r", str(project.root)], project.root, timeout)
-        unclear = {file: as_written(project.root / file, names) for file, names in without_version(rows).items()}
+        written = {file: as_written(project.root / file) for file, _ in rows}
+        unclear = {
+            file: [written[file].get(canonicalize_name(name), name) for name in names]
+            for file, names in without_version(rows).items()
+        }
         listed = None if has_python(rows) else listed_packages(project.root)
         if listed:
             unclear["pyproject.toml"] = listed
         if not rows and listed is None:
             raise ScanFailed(NO_LIST)
         findings = [self._finding(row, file) for file, row in rows if row.get("vulnerabilities")]
-        for file, names in unclear.items():
-            findings += self._check_newest(file, names, timeout)
-        return findings
+        chosen = {file: chosen_from(lines, [row for at, row in rows if at == file]) for file, lines in written.items()}
+        for file, lines in unclear.items():
+            found, versions = self._check_newest(file, lines, timeout)
+            findings += found
+            chosen[file] = chosen.get(file, []) + versions
+        return [*findings, *(self._note(file, versions) for file, versions in chosen.items() if versions)]
 
-    def _check_newest(self, file: str, lines: list[str], timeout: int) -> list[Finding]:
-        """Looks up the newest versions that fit, which is what installing the project now would get."""
-        rows = [row for turn in in_turns(pin_all(lines)) for row in self._look_up_list(turn, timeout)]
-        known = {canonicalize_name(row["package"]["name"]) for row in rows if row["package"].get("version")}
-        unknown = [name for name in map(name_in, lines) if canonicalize_name(name) not in known]
+    def _check_newest(self, file: str, lines: list[str], timeout: int) -> tuple[list[Finding], list[str]]:
+        """Looks up the newest versions that fit, which is what installing the project now would get, and names them."""
+        pins = pin_all(lines)
+        rows = [row for turn in in_turns(pins.values()) for row in self._look_up_list(turn, timeout)]
+        versions = versions_in(rows)
+        unknown = [name for name in map(name_in, lines) if canonicalize_name(name) not in versions]
         findings = [self._finding(row, file) for row in once(rows) if row.get("vulnerabilities")]
-        return [*findings, self._unknown(file, unknown)] if unknown else findings
+        checked = [as_checked(pin, versions) for line, pin in pins.items() if is_range(line)]
+        names = [name for name in dict.fromkeys(checked) if name]
+        return [*findings, *([self._unknown(file, unknown)] if unknown else [])], names
+
+    def _note(self, file: str, versions: list[str]) -> Note:
+        """Otherwise a clean result looks like it is about the versions that run on the server."""
+        return Note(self.name, (
+            f"{file} allows a range of versions, so the newest ones that fit were checked for known security holes: "
+            f"{', '.join(sorted(set(versions), key=str.lower))}. A server that was set up earlier can have older ones."
+        ))
 
     def _unknown(self, file: str, names: list[str]) -> Finding:
         """Said as a problem of its own, because leaving these packages out would look like a clean result."""
@@ -110,6 +127,24 @@ def without_version(rows: list[Row]) -> dict[str, list[str]]:
         if package.get("ecosystem") == "PyPI" and not package.get("version"):
             names[file].append(package["name"])
     return names
+
+
+def versions_in(rows: list[dict[str, Any]]) -> dict[str, str]:
+    packages = [row["package"] for row in rows if row["package"].get("version")]
+    return {canonicalize_name(package["name"]): package["version"] for package in packages}
+
+
+def chosen_from(written: dict[str, str], rows: list[dict[str, Any]]) -> list[str]:
+    """What OSV-Scanner itself chose for the ranges in a list. It also answers with packages that nobody listed."""
+    versions = versions_in(rows)
+    return [f"{name_in(line)} {versions[name]}" for name, line in written.items() if name in versions and is_range(line)]
+
+
+def as_checked(pin: str, versions: dict[str, str]) -> str:
+    """`mcp==2.4.1` as `mcp 2.4.1`. Empty when it was not checked."""
+    name = name_in(pin)
+    version = versions.get(canonicalize_name(name), "")
+    return f"{name} {version if is_range(pin) else pin.partition('==')[2]}" if version else ""
 
 
 def name_in(line: str) -> str:

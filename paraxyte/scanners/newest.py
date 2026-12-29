@@ -4,7 +4,7 @@ OSV-Scanner cannot do this for a range with two limits, such as `mcp>=2.4,<3`. I
 does too, so nobody new gets to see the names."""
 from __future__ import annotations
 
-from collections.abc import Collection, Iterable
+from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import quote
@@ -18,10 +18,11 @@ VERSIONS = "https://api.deps.dev/v3/systems/pypi/packages/{}"
 TIMEOUT = 15        # seconds for each package
 
 
-def pin_all(lines: Iterable[str]) -> list[str]:
-    """Each different package once, in the order they were given."""
+def pin_all(lines: Iterable[str]) -> dict[str, str]:
+    """Every line, and what it stands for."""
+    lines = list(dict.fromkeys(lines))
     with ThreadPoolExecutor(max_workers=8) as pool:
-        return list(dict.fromkeys(pool.map(pin, lines)))
+        return dict(zip(lines, pool.map(pin, lines), strict=True))
 
 
 def pin(line: str) -> str:
@@ -68,20 +69,24 @@ def read(text: str) -> Version | None:
         return None
 
 
-def as_written(path: Path, names: Collection[str]) -> list[str]:
-    """The lines that name these packages, with their limits. The name alone when a file is not a simple list."""
+def as_written(path: Path) -> dict[str, str]:
+    """The line of each package, with its limits. Empty when a file is not a simple list."""
     try:
         text = path.read_text(encoding="utf-8") if path.suffix == ".txt" else ""
     except (OSError, UnicodeDecodeError):
         text = ""
-    lines = {canonicalize_name(found.name): line for line in text.splitlines() if (found := parse(line))}
-    return [lines.get(canonicalize_name(name), name) for name in names]
+    return {canonicalize_name(found.name): line for line in text.splitlines() if (found := parse(line))}
+
+
+def is_range(line: str) -> bool:
+    found = parse(line)
+    return bool(found and not found.url and not exact(found))
 
 
 def in_turns(lines: Iterable[str]) -> list[list[str]]:
     """Two versions of one package cannot be installed together, so the second goes in a list of its own."""
     turns: list[dict[str, str]] = []
-    for line in lines:
+    for line in dict.fromkeys(lines):
         found = parse(line)
         name = canonicalize_name(found.name) if found else line
         free = next((turn for turn in turns if name not in turn), None)

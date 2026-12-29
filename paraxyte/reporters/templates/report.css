@@ -90,6 +90,7 @@ pre { margin: 6px 0 0; color: #d9c9ff; font: 13px/1.7 "JetBrains Mono", ui-monos
 .skipped { margin-top: 28px; padding: 18px 20px; border: 1px solid var(--violet); border-radius: 14px; background: var(--panel); }
 .skipped ul { margin: 8px 0 0; padding-left: 20px; }
 .skipped li { overflow-wrap: anywhere; }
+.notes { margin-top: 28px; overflow-wrap: anywhere; }
 footer { margin-top: 32px; }
 
 /* on paper: every issue, dark on white */

@@ -12,7 +12,7 @@ from paraxyte.scanners import newest as newest_versions
 from paraxyte.scanners import osv
 from paraxyte.scanners.base import Scanner
 from paraxyte.scanners.listed import listed_packages
-from paraxyte.schemas import Finding, Project
+from paraxyte.schemas import Finding, Note, Project
 
 TOOLS_ONLY = """
 [project]
@@ -57,7 +57,12 @@ def scan(root: Path, monkeypatch: pytest.MonkeyPatch, first: list[Any], newest: 
     monkeypatch.setattr(Scanner, "find_program", lambda _: "program")
     monkeypatch.setattr(osv, "run_json", run)
     monkeypatch.setattr(newest_versions, "versions_of", lambda _: [])       # as without internet
-    return osv.Osv().scan(Project("shop", root), 9)
+    return [found for found in osv.Osv().scan(Project("shop", root), 9) if isinstance(found, Finding)]
+
+
+def notes(root: Path, monkeypatch: pytest.MonkeyPatch, first: list[Any], newest: list[Any]) -> list[str]:
+    scan(root, monkeypatch, first, newest)
+    return [note.text for note in osv.Osv().scan(Project("shop", root), 9) if isinstance(note, Note)]
 
 
 def test_packages_in_pyproject_are_looked_up(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
@@ -92,6 +97,26 @@ def test_a_package_that_is_missing_from_the_answer_is_named(tmp_path: Path, monk
     (tmp_path / "pyproject.toml").write_text('[project]\ndependencies = ["flask", "mine @ https://a.example/mine.whl"]\n')
     found = scan(tmp_path, monkeypatch, [], [row("flask", "3.1.3")])
     assert [f.title for f in found] == ["Not checked for known security holes: mine"]
+
+
+def test_the_versions_chosen_for_ranges_are_named(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Both the one OSV-Scanner chose and the one Paraxyte chose, but not exact ones or what they bring along."""
+    (tmp_path / "requirements.txt").write_text("requests>=2\nmcp>=2.4,<3\nidna==3.6\n")
+    first = [row("requests", "2.34.2"), row("mcp", ""), row("idna", "3.6"), row("certifi", "2026.1")]
+    said = notes(tmp_path, monkeypatch, first, [row("mcp", "2.4.1"), row("anyio", "4.0")])
+    assert len(said) == 1
+    assert "requirements.txt allows a range" in said[0] and ": mcp 2.4.1, requests 2.34.2." in said[0]
+
+
+def test_a_version_chosen_twice_is_named_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    (tmp_path / "requirements.txt").write_text("mcp>=2.4,<3\n")
+    said = notes(tmp_path, monkeypatch, [row("mcp", ""), row("mcp", "2.4.1")], [row("mcp", "2.4.1")])
+    assert said[0].count("mcp 2.4.1") == 1
+
+
+def test_exact_versions_need_no_note(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    (tmp_path / "pyproject.toml").write_text('[project]\ndependencies = ["idna==3.6"]\n')
+    assert notes(tmp_path, monkeypatch, [], [row("idna", "3.6")]) == []
 
 
 @pytest.mark.parametrize(("line", "expected"), [

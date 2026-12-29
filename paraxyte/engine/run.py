@@ -16,7 +16,17 @@ from paraxyte.explainers.base import Explainer
 from paraxyte.logger import report_error
 from paraxyte.probes.base import Probe
 from paraxyte.scanners.base import Scanner
-from paraxyte.schemas import Budget, CodeLine, Finding, Issue, Project, Report, Server, Skipped
+from paraxyte.schemas import (
+    Budget,
+    CodeLine,
+    Finding,
+    Issue,
+    Note,
+    Project,
+    Report,
+    Server,
+    Skipped,
+)
 
 Checker = Scanner | Probe
 
@@ -37,6 +47,7 @@ def check(
         issues=to_issues(results.findings, project, explainer),
         skipped=results.skipped,
         ran=results.ran,
+        notes=results.notes,
         shapes=to_shapes(results.findings, project),
     )
 
@@ -64,6 +75,7 @@ def check_server(
 @dataclass(frozen=True)
 class Results:
     findings: list[Finding]
+    notes: list[Note]
     skipped: list[Skipped]
     ran: list[str]
 
@@ -72,17 +84,21 @@ def scan_all(project: Project, scanners: Sequence[Scanner], timeout: int) -> Res
     return run_all(scanners, lambda scanner: scanner.scan(project, timeout))
 
 
-def run_all(checkers: Sequence[Checker], look: Callable[[Any], list[Finding]]) -> Results:
+def run_all(checkers: Sequence[Checker], look: Callable[[Any], Sequence[Finding | Note]]) -> Results:
     with ThreadPoolExecutor(max_workers=len(checkers) or 1) as pool:
         results = list(pool.map(lambda checker: run_one(checker, look), checkers))
+    said = [item for result in results if not isinstance(result, Skipped) for item in result]
     return Results(
-        findings=[found for result in results if isinstance(result, list) for found in result],
+        findings=[item for item in said if isinstance(item, Finding)],
+        notes=[item for item in said if isinstance(item, Note)],
         skipped=[result for result in results if isinstance(result, Skipped)],
-        ran=[c.name for c, result in zip(checkers, results, strict=True) if isinstance(result, list)],
+        ran=[c.name for c, result in zip(checkers, results, strict=True) if not isinstance(result, Skipped)],
     )
 
 
-def run_one(checker: Checker, look: Callable[[Any], list[Finding]]) -> list[Finding] | Skipped:
+def run_one(
+    checker: Checker, look: Callable[[Any], Sequence[Finding | Note]]
+) -> Sequence[Finding | Note] | Skipped:
     """One broken scanner must not stop the others, but the report has to say that it did not run."""
     try:
         return look(checker)

@@ -102,6 +102,13 @@
   </section>
   {% endif %}
 
+  {% if report.notes %}
+  <section class="notes">
+    <h2>Good to know</h2>
+    {% for note in report.notes %}<p>{{ note.text }}</p>{% endfor %}
+  </section>
+  {% endif %}
+
   <footer class="quiet">
     {% if report.ran %}Checks that ran: {{ report.ran | join(", ") }}. {% endif %}{{ limits(report) }}
   </footer>
