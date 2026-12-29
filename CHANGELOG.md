@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/Haashiraaa/paraxyte/compare/v0.13.1...v0.14.0) (2026-12-29)
+
+
+### Features
+
+* ask once if a site is yours, in place of a code on the site ([#36](https://github.com/Haashiraaa/paraxyte/issues/36)) ([5f7fb67](https://github.com/Haashiraaa/paraxyte/commit/5f7fb67fd070096c0885444bbe80aaf80fc98020))
+
 ## [0.13.1](https://github.com/Haashiraaa/paraxyte/compare/v0.13.0...v0.13.1) (2026-12-29)
 
 
