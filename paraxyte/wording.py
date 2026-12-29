@@ -42,7 +42,8 @@ def fix_verdict(result: FixResult) -> str:
     if not result.solved:
         return "This does not solve any problem that was found."
     if result.added:
-        return f"This solves something but causes {plural(len(result.added), 'new problem')}."
+        broken = " The project's tests fail too." if result.tests_after.passed is False else ""
+        return f"This solves something but causes {plural(len(result.added), 'new problem')}.{broken}"
     if result.tests_after.passed:
         return "It works: the problem is gone, nothing new was found, and the project's tests pass."
     if result.tests_after.passed is None:

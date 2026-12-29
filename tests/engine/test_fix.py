@@ -59,6 +59,12 @@ def test_a_fix_that_brings_a_new_problem(practice: Project):
     assert "1 new problem" in fix_verdict(result)
 
 
+def test_a_new_problem_does_not_hide_failing_tests(practice: Project):
+    result = attempt(practice, Change(file="shop.py", old=HASH, new="str(eval(password))"), Tests(passes_with=HASH))
+    assert "1 new problem" in fix_verdict(result)
+    assert "tests fail too" in fix_verdict(result)
+
+
 def test_a_fix_that_breaks_the_app(practice: Project):
     result = attempt(practice, SAFE, Tests(passes_with=HASH))
     assert not result.works

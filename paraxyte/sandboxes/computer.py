@@ -12,6 +12,7 @@ import sys
 import tempfile
 import threading
 from collections.abc import Sequence
+from contextlib import suppress
 from pathlib import Path
 
 from paraxyte.config.settings import home
@@ -88,21 +89,23 @@ def step(command: Sequence[str], folder: Path, env: dict[str, str]) -> None:
 def run(
     command: Sequence[str], folder: Path, env: dict[str, str], timeout: int
 ) -> subprocess.CompletedProcess[bytes]:
-    """Stops everything the command started, not only the command, when time is up."""
+    """Afterwards nothing the command started is left running, whether it finished or its time was up."""
     pipe = subprocess.PIPE
     with subprocess.Popen(
         command, cwd=folder, env=env, stdin=subprocess.DEVNULL, stdout=pipe, stderr=pipe, start_new_session=True
     ) as process:
         try:
             out, err = process.communicate(timeout=timeout)
-        except BaseException:
+        finally:
             stop(process)
-            raise
     return subprocess.CompletedProcess(command, process.returncode, out, err)
 
 
 def stop(process: subprocess.Popen[bytes]) -> None:
+    """Windows cannot find what a command started once the command itself is gone."""
     if sys.platform == "win32":
-        subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True, check=False)
-    else:
+        if process.poll() is None:
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True, check=False)
+        return
+    with suppress(ProcessLookupError):
         os.killpg(process.pid, signal.SIGKILL)
