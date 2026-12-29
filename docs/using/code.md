@@ -1,0 +1,34 @@
+# What it looks for in your code
+
+```bash
+paraxyte check ../shop
+```
+
+| Scanner | Looks for |
+|---|---|
+| Opengrep, with [our own rules](../../paraxyte/rules) | Injection, unsafe settings and slow queries in Flask, Django and FastAPI |
+| Bandit | Security holes in Python |
+| Ruff | Bugs and slow code |
+| OSV-Scanner | Packages with known security holes |
+| Gitleaks | Passwords and keys left in files |
+
+When a scanner is missing or fails, the others still run, and the report says what was not checked.
+
+## Packages
+
+They are read from `requirements.txt`, a lock file, or the `[project]` table of `pyproject.toml`. When no exact version is
+given, the newest one is checked if it can be worked out. Packages that could not be checked are named in the report.
+
+Lists in `setup.py`, or made for Poetry without its lock file, can't be read.
+
+## What is left out
+
+- Folders such as `venv`, `node_modules`, `build` and `dist`.
+- `tests` folders, for Bandit and Opengrep.
+- Anything in the project's `.gitignore` (Ruff) or `.gitleaksignore` (Gitleaks).
+- Lines marked `# nosec`, `# noqa`, `# nosemgrep` or `gitleaks:allow`. Use these for a problem that is not one.
+
+## What it can't see
+
+It reads the code. It does not attack the running app, and does not test how many users it can take. Mistakes in what your
+app is meant to do, such as a customer who can see the orders of another, are mostly invisible to it.

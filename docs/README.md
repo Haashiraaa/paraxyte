@@ -1,10 +1,25 @@
-# Paraxyte's docs
+# Paraxyte's documentation
 
-| Page | What is in it |
-|---|---|
-| [install.md](install.md) | Installing it on Windows, Linux and macOS, updating it, and what to do when something goes wrong |
-| [checks.md](checks.md) | Everything it checks in your code and on a running site, and what it cannot see |
-| [roadmap.md](roadmap.md) | What is done, what is not tried yet, and what comes next |
-| [releasing.md](releasing.md) | For the maintainer: versions, the changelog and publishing |
+New here? Start with the [guide](using/README.md).
 
-All commands and settings are in the [README](../README.md).
+```
+docs/
+  using/                    checking your projects
+    README.md               start here: the steps, in order
+    1-install.md            install it on Windows, Linux or macOS
+    2-first-check.md        check a project and read the report
+    code.md                 what it looks for in your code, and what it leaves out
+    site.md                 look at a running site
+    design.md               can people read and use the page (optional)
+    github.md               check your GitHub projects (optional)
+    claude.md               ask Claude about the results (optional)
+    fixes.md                try a fix before you use it, with or without Docker (optional)
+    settings.md             every setting, and where things are saved
+    updating.md             update or remove Paraxyte
+    troubleshooting.md      what a message means and what to do
+  private-data.md           what leaves your computer, and what is saved
+  plug-ins.md               add your own scanners and checks
+  development.md            work on Paraxyte itself
+  releasing.md              how a new version is made
+  roadmap.md                what is done, not tried enough yet, and next
+```
