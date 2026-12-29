@@ -1,0 +1,40 @@
+# Troubleshooting
+
+Start with this one. It says which scanners are ready:
+
+```bash
+paraxyte setup tools
+```
+
+## Installing
+
+**`paraxyte: command not found`**: run `pipx ensurepath`, then open a new terminal.
+
+**`externally-managed-environment`**: you used `pip`. Use `pipx`, as in [Step 1](1-install.md).
+
+## Checking
+
+**`Not checked: ...`**: the line says why. Most often a scanner is missing: run `paraxyte setup tools`.
+
+**`it took longer than 300 seconds`**: the project is large. Set a higher `scan_timeout` in the [settings](settings.md).
+
+**It reports something that is not a problem**: mark the line, see [what is left out](code.md#what-is-left-out).
+
+**The report does not open from WSL**: copy the address that Paraxyte shows into your browser.
+
+## Design checks
+
+**No browser could be started, on Linux**: a system library is missing. Install Chromium with your package manager, such as
+`sudo pacman -S chromium`, which brings them along.
+
+## Trying fixes
+
+**Docker is missing or not running**: you can do without it: `paraxyte setup sandbox computer`. Read
+[Without Docker](fixes.md#without-docker) first.
+
+**No tests ran, or they fail on both copies**: see [what does not work yet](fixes.md#what-does-not-work-yet).
+
+## Still stuck?
+
+Look in `~/.paraxyte/logs`, then [open an issue](https://github.com/Haashiraaa/paraxyte/issues) with the command you ran and
+what it printed. Issues are public: take out passwords, addresses and private code first.
