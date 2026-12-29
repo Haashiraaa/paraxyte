@@ -15,7 +15,11 @@ from paraxyte.config.settings import Settings, get_settings
 from paraxyte.exceptions.errors import ServerError
 from paraxyte.reporters.base import Reporter
 from paraxyte.schemas import Budget, PluginChoice, Report
+from paraxyte.scripts._ask import is_person
 from paraxyte.scripts._pick import pick, pick_budget
+from paraxyte.scripts.setup.server import confirm
+from paraxyte.servers.visit import clean_address
+from paraxyte.servers.yours import is_yours
 
 
 def parse(argv: list[str], settings: Settings) -> argparse.Namespace:
@@ -40,6 +44,7 @@ def run(args: argparse.Namespace, settings: Settings) -> Report:
     if args.server:
         if not args.project:
             raise ServerError("say which site, for example: paraxyte check --server shop.com")
+        ask_if_yours(args.project, settings)
         print("Looking...")
         return check_live(args.project, args.budget or settings.budget, settings)
     source = find_source(args.github, settings)
@@ -48,6 +53,14 @@ def run(args: argparse.Namespace, settings: Settings) -> Report:
         args.budget = args.budget or pick_budget(settings.budget)
     print("Checking...")
     return check_project(source, args.project or ".", args.budget or settings.budget, settings)
+
+
+def ask_if_yours(address: str, settings: Settings) -> None:
+    """Only the exposed check needs the answer. Without one it is left out, and the report says so."""
+    url = clean_address(address)
+    wanted = any(choice.name == "exposed" for choice in settings.probes)
+    if wanted and is_person() and not is_yours(url):
+        confirm(url)
 
 
 def main(argv: list[str]) -> int:

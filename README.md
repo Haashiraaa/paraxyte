@@ -51,7 +51,7 @@ It works: the problem is gone, nothing new was found, and the project's tests pa
 ## Why Paraxyte
 
 - **It never changes your project.** Checking only reads the code and never runs it.
-- **It never attacks.** It asks for private files only on a site that you have shown to be yours.
+- **It never attacks.** It asks for private files only on a site that you said is yours.
 - **Your code stays with you.** The scanners run on your computer. See [what leaves it](https://github.com/Haashiraaa/paraxyte/blob/main/docs/private-data.md).
 - **It says what it did not check.** A clean report is never sold as proof that a system is safe.
 

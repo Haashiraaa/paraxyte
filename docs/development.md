@@ -39,7 +39,7 @@ paraxyte/
   reporters/     terminal.py, browser.py, radar.py, and the page's template
   rules/         our own rules for Opengrep
   programs/      which scanners to download, and their fingerprints
-  servers/       visits a site, and checks the proof that it is yours
+  servers/       visits a site, and remembers which ones you said are yours
   browser/       opens a page and measures it, with axe-core
   accounts/      the GitHub sign-in
   connector/     server.py what Claude may ask, answer.py what it gets, desktop.py adds it to the app

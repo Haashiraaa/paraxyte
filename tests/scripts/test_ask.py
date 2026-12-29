@@ -10,7 +10,7 @@ from prompt_toolkit.output import DummyOutput
 
 from paraxyte.schemas import Budget, ProjectChoice
 from paraxyte.scripts import _pick
-from paraxyte.scripts._ask import ask_hidden, choose
+from paraxyte.scripts._ask import ask_hidden, ask_yes, choose
 
 DOWN, ENTER, CTRL_C = "\x1b[B", "\r", "\x03"
 PROJECTS = _pick.to_options([ProjectChoice("me/shop", "Python"), ProjectChoice("me/blog", "Python")])
@@ -43,3 +43,9 @@ def test_hidden_text_and_stopping(keys: PipeInput):
     keys.send_text(CTRL_C)
     with pytest.raises(KeyboardInterrupt):
         choose("Which?", PROJECTS)
+
+
+@pytest.mark.parametrize(("typed", "yes"), [("y", True), ("n", False), (ENTER, False)])
+def test_only_a_yes_is_a_yes(keys: PipeInput, typed: str, yes: bool):
+    keys.send_text(typed)
+    assert ask_yes("Is it yours?") is yes

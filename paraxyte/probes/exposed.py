@@ -13,8 +13,8 @@ import httpx
 from paraxyte.exceptions.errors import ScanFailed
 from paraxyte.probes.base import Probe
 from paraxyte.schemas import ExposedPath, Finding, Server
-from paraxyte.servers.proof import need_proof
 from paraxyte.servers.visit import get
+from paraxyte.servers.yours import need_yes
 
 PATHS = Path(__file__).parent / "exposed.toml"
 
@@ -31,7 +31,7 @@ class Exposed(Probe):
 
     def look(self, server: Server, timeout: int) -> list[Finding]:
         """One request at a time, so a small server does not notice."""
-        need_proof(server)
+        need_yes(server)
         found = [self._try(path, server, timeout) for path in load_paths()]
         return [finding for finding in found if finding]
 
