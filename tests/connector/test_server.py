@@ -93,6 +93,6 @@ def test_a_change_that_does_not_fit_is_explained(practice: Project):
 def test_check_site():
     with serve({"/": (200, [], "Shop"), "/.env": (200, [], "PASSWORD=hunter2")}) as (address, _):
         answer = ask("check_site", address=address).structured_content
-    assert answer["checks_that_ran"] == ["headers", "exposed"]
+    assert answer["checks_that_ran"][:2] == ["headers", "exposed"]      # design needs a browser
     assert answer["issues"][0]["where"] == f"{address}/.env"
     assert "hunter2" not in str(answer)

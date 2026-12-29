@@ -84,6 +84,9 @@ jobs:
       - name: Install the scanners, the same way people do
         run: paraxyte setup tools --yes
 
+      - name: Install the browser for the design checks
+        run: paraxyte setup browser
+
       - name: Lint (ruff)
         run: ruff check .
 

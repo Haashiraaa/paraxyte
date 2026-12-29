@@ -31,6 +31,7 @@ outside the project, so they are never committed by accident.
 | `paraxyte check --budget some` | Also shows fixes that cost money: `free` (default), `some` or `flexible` |
 | `paraxyte check --no-open` | Saves the report without opening the browser |
 | `paraxyte setup server shop.com` | Shows how to prove that a site is yours |
+| `paraxyte setup browser` | Downloads a small browser, for the design checks |
 | `paraxyte setup claude` | Connects Paraxyte to Claude, see below |
 | `paraxyte setup tools` | Shows which scanners are ready, and downloads the missing ones |
 
@@ -64,12 +65,22 @@ and changes nothing. On your own computer, use an address like `http://localhost
 | encryption | No encryption, a bad or ending certificate, TLS 1.0 and 1.1, pages that also work without `https://` |
 | headers | Missing browser protections, cookies without `Secure` or `HttpOnly`, version numbers |
 | exposed | `.env`, `.git`, database files and debug pages that [anyone can open](paraxyte/probes/exposed.toml) |
+| design | Text that is hard to read, missing labels, a page too wide for a phone, broken pictures, script errors, a jumble of fonts, sizes or colors |
 
-The last one asks for private files by name, so it only runs on a site that you have shown to be yours.
-`paraxyte setup server shop.com` gives you a line to put on the site. The other two only open the home page. What is in
+The exposed check asks for private files by name, so it only runs on a site that you have shown to be yours.
+`paraxyte setup server shop.com` gives you a line to put on the site. The others only open the home page. What is in
 an exposed file is never shown or saved. Your own computer needs no proof.
 
-Only the home page's headers and cookies are looked at, and no list of known holes in server programs is used yet.
+The design check opens the page in a real browser, so it needs two more things, once:
+
+```bash
+pip install -e ".[design]"
+paraxyte setup browser      # not needed if you have Chrome, Edge or Chromium
+```
+
+Everything it looks for is in [docs/checks.md](docs/checks.md). Without a browser the other checks still run.
+
+Only the home page is looked at, and no list of known holes in server programs is used yet.
 
 ## With Claude
 

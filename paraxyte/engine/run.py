@@ -54,7 +54,7 @@ def check_server(
         project=server.url.split("://")[1],
         checked_at=now,
         budget=budget,
-        issues=[to_issue(found, by, "", explainer) for found, by in merge(results.findings)],
+        issues=[to_issue(found, by, found.sample, explainer) for found, by in merge(results.findings)],
         skipped=results.skipped,
         ran=results.ran,
         live=True,

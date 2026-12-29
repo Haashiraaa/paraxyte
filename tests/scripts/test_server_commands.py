@@ -3,9 +3,9 @@ from __future__ import annotations
 import pytest
 
 from paraxyte.config.settings import get_settings
-from paraxyte.exceptions.errors import ServerError
+from paraxyte.exceptions.errors import DownloadFailed, ServerError
 from paraxyte.scripts import check
-from paraxyte.scripts.setup import server
+from paraxyte.scripts.setup import browser, server
 from paraxyte.servers.proof import code_for
 from tests.servers.practice import serve
 
@@ -36,3 +36,9 @@ def test_the_code_stays_the_same_until_it_is_rotated(capsys: pytest.CaptureFixtu
     assert code() == first
     server.main(["shop.com", "--rotate"])
     assert code() != first
+
+
+def test_setup_browser_says_what_is_missing(monkeypatch):
+    monkeypatch.setattr("importlib.util.find_spec", lambda name: None)
+    with pytest.raises(DownloadFailed, match=r"paraxyte\[design\]"):
+        browser.main([])
