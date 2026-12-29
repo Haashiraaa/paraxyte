@@ -34,4 +34,4 @@ If you use one of these, [tell us how it went](https://github.com/Haashiraaa/par
 - Explanations written by an AI model with your own key, with a limit on what it may cost. Claude can already explain a
   report through the connector.
 - Design checks of more pages than the home page
-- Projects in other languages than Python
+- Scanners for the code of other languages than Python. Anyone can [add one](plug-ins.md)

@@ -1,1 +1,1 @@
-"""Paraxyte checks a Python web project before launch and explains what to fix."""
+"""Paraxyte checks code and running websites, and explains what to fix."""
