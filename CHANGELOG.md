@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/Haashiraaa/paraxyte/compare/v0.12.2...v0.13.0) (2026-12-29)
+
+
+### Features
+
+* name the checks that did not run next to the verdict ([#33](https://github.com/Haashiraaa/paraxyte/issues/33)) ([8162c93](https://github.com/Haashiraaa/paraxyte/commit/8162c93e927b12c133dfaedb2fa114b5ce4475b0))
+
 ## [0.12.2](https://github.com/Haashiraaa/paraxyte/compare/v0.12.1...v0.12.2) (2026-12-29)
 
 
