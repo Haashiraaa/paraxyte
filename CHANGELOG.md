@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.2](https://github.com/Haashiraaa/paraxyte/compare/v0.17.1...v0.17.2) (2026-12-29)
+
+
+### Bug fixes
+
+* describe Paraxyte as more than a tool for Python web projects ([#50](https://github.com/Haashiraaa/paraxyte/issues/50)) ([5c468df](https://github.com/Haashiraaa/paraxyte/commit/5c468df0dea1e9c2cb0ae1c3855d3aad1aa6aec3))
+
 ## [0.17.1](https://github.com/Haashiraaa/paraxyte/compare/v0.17.0...v0.17.1) (2026-12-29)
 
 
