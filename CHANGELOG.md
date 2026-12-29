@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.1](https://github.com/Haashiraaa/paraxyte/compare/v0.17.0...v0.17.1) (2026-12-29)
+
+
+### Bug fixes
+
+* keep the file names and the platform inside the report's 3D picture ([#48](https://github.com/Haashiraaa/paraxyte/issues/48)) ([6324dc1](https://github.com/Haashiraaa/paraxyte/commit/6324dc1908bd6d30e979a8ff60e09d2f53280e3f))
+
 ## [0.17.0](https://github.com/Haashiraaa/paraxyte/compare/v0.16.0...v0.17.0) (2026-12-29)
 
 
