@@ -11,7 +11,7 @@ from paraxyte.exceptions.errors import ServerError
 from paraxyte.schemas import Page, Server
 
 NAME = "Paraxyte (a security check by the owner of this server)"
-MOST = 200_000                      # bytes read of one page
+MOST = 200_000                      # bytes read of one page, unless asked for more
 REDIRECTS = (301, 302, 303, 307, 308)
 
 
@@ -65,7 +65,7 @@ def site(url: str) -> str:
     return (urlsplit(url).hostname or "").removeprefix("www.")
 
 
-def get(url: str, timeout: float, headers: dict[str, str] | None = None) -> Page:
+def get(url: str, timeout: float, headers: dict[str, str] | None = None, most: int = MOST) -> Page:
     """Certificates are not checked here: the encryption probe does, and the others still need the page."""
     sent = {"User-Agent": NAME, **(headers or {})}
     with (
@@ -75,10 +75,10 @@ def get(url: str, timeout: float, headers: dict[str, str] | None = None) -> Page
         body = b""
         for part in answer.iter_bytes():
             body += part
-            if len(body) >= MOST:
+            if len(body) >= most:
                 break
         found = tuple((name.lower(), value) for name, value in answer.headers.multi_items())
-        return Page(url, answer.status_code, found, body[:MOST].decode("utf-8", errors="replace"))
+        return Page(url, answer.status_code, found, body[:most].decode("utf-8", errors="replace"))
 
 
 def on_this_computer(url: str) -> bool:

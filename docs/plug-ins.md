@@ -6,7 +6,7 @@ Every part of Paraxyte that you may want to swap is a plug-in, picked by name in
 |---|---|---|---|
 | [source](../paraxyte/sources/base.py) | gets the project | `local`, `github` | `fetch()` |
 | [scanner](../paraxyte/scanners/base.py) | finds problems in code | `opengrep`, `bandit`, `ruff`, `osv`, `gitleaks` | `scan()` |
-| [probe](../paraxyte/probes/base.py) | looks at a running site | `encryption`, `headers`, `exposed`, `design` | `look()` |
+| [probe](../paraxyte/probes/base.py) | looks at a running site | `encryption`, `headers`, `exposed`, `secrets`, `design` | `look()` |
 | [sandbox](../paraxyte/sandboxes/base.py) | runs a project's own tests on a copy | `docker`, `computer` | `run_tests()` |
 | [explainer](../paraxyte/explainers/base.py) | says what a problem means and how to fix it | `standard` | `explain()` |
 | [reporter](../paraxyte/reporters/base.py) | shows the report | `terminal`, `browser` | `show()` |

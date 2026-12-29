@@ -11,7 +11,8 @@ paraxyte check --server http://localhost:8000      # one on your own computer
 |---|---|---|
 | encryption | No encryption, a bad or ending certificate, TLS 1.0 and 1.1, pages that also work without `https://` | A live address |
 | headers | Missing browser protections, cookies without `Secure` or `HttpOnly`, version numbers | Nothing |
-| exposed | `.env`, `.git`, database files and debug pages that [anyone can open](../../paraxyte/probes/exposed.toml) | Your word that the site is yours |
+| exposed | `.env`, `.git`, database files, backups and debug pages that [anyone can open](../../paraxyte/probes/exposed.toml) | Your word that the site is yours |
+| secrets | [Passwords and keys](../../paraxyte/probes/secrets.toml) in the home page, its notes and the site's own scripts | Nothing |
 | design | Text that is hard to read, missing labels, broken pictures and more | [A browser](design.md) |
 
 A check that can't run is named in the report, and the others go on.
@@ -40,6 +41,9 @@ that was in it**: someone may have read it already.
 
 ## What it can't see
 
-- Only the home page is looked at, apart from the private files.
+- Only the home page and up to 20 of its scripts are looked at, apart from the private files.
+- A private file with a name that is not on the list.
+- Holes that only show when someone tries them, such as SQL injection, scripts in a search box (XSS), or opening another
+  person's order. [Checking the code](code.md) finds some of these.
 - No list of known holes in server programs is used yet.
 - What the site does behind a login.

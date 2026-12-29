@@ -9,7 +9,7 @@ from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-Pages = Mapping[str, tuple[int, list[tuple[str, str]], str]]
+Pages = Mapping[str, tuple[int, list[tuple[str, str]], str | bytes]]
 
 
 @contextmanager
@@ -27,7 +27,7 @@ def serve(pages: Pages, tls: ssl.SSLContext | None = None) -> Iterator[tuple[str
             for name, value in headers:
                 self.send_header(name, value.replace("{origin}", self.headers.get("Origin", "")))
             self.end_headers()
-            self.wfile.write(text.encode())
+            self.wfile.write(text if isinstance(text, bytes) else text.encode())
 
         def log_message(self, format: str, *args: object) -> None:
             """Quiet."""

@@ -96,6 +96,14 @@ class ExposedPath(BaseModel):
     status: list[int] = [200]
 
 
+class SecretForm(BaseModel):
+    """What one kind of password or key looks like."""
+
+    name: str
+    severity: Severity = Severity.CRITICAL
+    looks_like: str
+
+
 @dataclass(frozen=True)
 class ScreenSize:
     name: str

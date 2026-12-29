@@ -178,6 +178,11 @@ risk = "Someone who gets hold of a login cookie is signed in as that person."
 fix = "Set both when you make the cookie. Django and Flask have settings for their own cookies."
 example = "SESSION_COOKIE_SECURE = True     # Django and Flask"
 
+[secret-in-page]
+problem = "A password or key is in the code that every visitor's browser downloads."
+risk = "Anyone can read it with the browser's own tools and use it as if they were you. Treat it as stolen."
+fix = "Replace the password or key today, not only the page. Then keep the new one on the server, and let the page ask your server to do what needs it."
+
 [exposed-secrets]
 problem = "The file with your passwords and keys can be opened by anyone who knows its usual name."
 risk = "Automated visitors look for this file on every site, all day. Treat what is in it as stolen."

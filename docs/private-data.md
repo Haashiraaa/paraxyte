@@ -19,7 +19,7 @@ To stop the first one, name the other scanners in your [settings](using/settings
 ## What is taken out
 
 - A line of code that holds a secret is not shown, in the report or to Claude.
-- What is in an exposed file on a site is never shown or saved.
+- What is in an exposed file on a site is never shown or saved. The same goes for a password or key in a page's code.
 - `.env` files are left out of the copies that fixes are tried on.
 
 **It can't catch everything.** A report shows lines of your code. Read it before you share it.

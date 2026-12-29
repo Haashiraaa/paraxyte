@@ -65,6 +65,125 @@ severity = "critical"
 looks_like = 'CREATE TABLE|INSERT INTO|database dump'
 
 [[path]]
+path = "/.env.production"
+title = "Anyone can download the .env.production file"
+topic = "exposed-secrets"
+severity = "critical"
+looks_like = '\A\s*(#[^\n]*\n\s*)*(export\s+)?[A-Za-z_][A-Za-z0-9_]*\s*='
+
+[[path]]
+path = "/.env.local"
+title = "Anyone can download the .env.local file"
+topic = "exposed-secrets"
+severity = "critical"
+looks_like = '\A\s*(#[^\n]*\n\s*)*(export\s+)?[A-Za-z_][A-Za-z0-9_]*\s*='
+
+[[path]]
+path = "/.env.backup"
+title = "Anyone can download the .env.backup file"
+topic = "exposed-secrets"
+severity = "critical"
+looks_like = '\A\s*(#[^\n]*\n\s*)*(export\s+)?[A-Za-z_][A-Za-z0-9_]*\s*='
+
+[[path]]
+path = "/.aws/credentials"
+title = "Anyone can download the keys of your Amazon (AWS) account"
+topic = "exposed-secrets"
+severity = "critical"
+looks_like = '(?m)^aws_(access_key_id|secret_access_key)\s*='
+
+[[path]]
+path = "/credentials.json"
+title = "Anyone can download credentials.json"
+topic = "exposed-secrets"
+severity = "critical"
+looks_like = '"(private_key|client_secret)"\s*:'
+
+[[path]]
+path = "/id_rsa"
+title = "Anyone can download a private key"
+topic = "exposed-secrets"
+severity = "critical"
+looks_like = '-----BEGIN ([A-Z]+ )*PRIVATE KEY-----'
+
+[[path]]
+path = "/server.key"
+title = "Anyone can download the key of the encryption"
+topic = "exposed-secrets"
+severity = "critical"
+looks_like = '-----BEGIN ([A-Z]+ )*PRIVATE KEY-----'
+
+[[path]]
+path = "/local_settings.py"
+title = "Anyone can read local_settings.py"
+topic = "exposed-code"
+severity = "critical"
+looks_like = '(?m)^(import|from) \w+|^[A-Z_]+ = '
+
+[[path]]
+path = "/main.py"
+title = "Anyone can read main.py"
+topic = "exposed-code"
+severity = "high"
+looks_like = '(?m)^(import|from) \w+'
+
+[[path]]
+path = "/compose.yaml"
+title = "Anyone can read compose.yaml"
+topic = "exposed-code"
+severity = "high"
+looks_like = '(?m)^services:'
+
+[[path]]
+path = "/backup.zip"
+title = "Anyone can download a backup"
+topic = "exposed-data"
+severity = "critical"
+looks_like = '\APK\x03\x04'
+
+[[path]]
+path = "/backup.tar.gz"
+title = "Anyone can download a backup"
+topic = "exposed-data"
+severity = "critical"
+looks_like = '\A\x1f\ufffd\x08'
+
+[[path]]
+path = "/database.sql"
+title = "Anyone can download a copy of the database"
+topic = "exposed-data"
+severity = "critical"
+looks_like = 'CREATE TABLE|INSERT INTO|database dump'
+
+[[path]]
+path = "/db.sql"
+title = "Anyone can download a copy of the database"
+topic = "exposed-data"
+severity = "critical"
+looks_like = 'CREATE TABLE|INSERT INTO|database dump'
+
+[[path]]
+path = "/database.db"
+title = "Anyone can download the database"
+topic = "exposed-data"
+severity = "critical"
+looks_like = '\ASQLite format 3'
+
+[[path]]
+path = "/users.csv"
+title = "Anyone can download a list of users"
+topic = "exposed-data"
+severity = "critical"
+looks_like = '(?i)\A\W?(?=[^\n]*(mail|name|password|phone))[\w "-]+([,;][\w "-]+)+\r?\n'
+
+[[path]]
+path = "/debug.log"
+title = "Anyone can read the log of the app"
+topic = "exposed-data"
+severity = "high"
+looks_like = '(?m)^\W?(\d{4}-\d\d-\d\d|DEBUG|INFO|WARNING|ERROR)\b|Traceback \(most recent'
+
+[[path]]
 path = "/console"
 title = "Anyone can open Flask's debug console and run code"
 topic = "debug-page"

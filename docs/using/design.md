@@ -59,7 +59,7 @@ yourself, list every check you want in [config.toml](settings.md):
 
 ```toml
 probes = [
-  { name = "encryption" }, { name = "headers" }, { name = "exposed" },
+  { name = "encryption" }, { name = "headers" }, { name = "exposed" }, { name = "secrets" },
   { name = "design", settings = { program = "/usr/bin/chromium" } },
 ]
 ```
