@@ -14,7 +14,7 @@ def verdict(report: Report) -> str:
     if high:
         return f"Not ready to go live. Fix {plural(high, 'serious issue')} first."
     if report.skipped:
-        return f"No serious issues found, but {plural(len(report.skipped), 'check')} did not run."
+        return "No serious issues found, but not everything was checked."
     return "No serious issues found."
 
 

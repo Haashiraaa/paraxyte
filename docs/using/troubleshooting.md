@@ -10,6 +10,10 @@ paraxyte setup tools
 
 **`paraxyte: command not found`**: run `pipx ensurepath`, then open a new terminal.
 
+**It asks for `paraxyte[design]` again after you installed it**: you have two copies of Paraxyte, and the other one is
+running. `which paraxyte` (on Windows `where paraxyte`) shows which. If your prompt starts with `(venv)`, run `deactivate`
+to use the one from `pipx`.
+
 **`externally-managed-environment`**: you used `pip`. Use `pipx`, as in [Step 1](1-install.md).
 
 ## Checking
@@ -24,8 +28,8 @@ paraxyte setup tools
 
 ## Design checks
 
-**No browser could be started, on Linux**: a system library is missing. Install Chromium with your package manager, such as
-`sudo pacman -S chromium`, which brings them along.
+**No browser could be started. It needs lib...**: a system library is missing, which is common on Linux and WSL. Install
+Chromium with your package manager, such as `sudo pacman -S chromium`, which brings it along.
 
 ## Trying fixes
 

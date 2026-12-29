@@ -58,7 +58,7 @@ def test_paid_options_only_when_the_budget_allows():
         (make(severity=Severity.CRITICAL), "Fix 1 critical issue first"),
         (make(severity=Severity.HIGH), "Fix 1 serious issue first"),
         (make(severity=Severity.LOW), "No serious issues found."),
-        (make(skipped=True), "but 1 check did not run"),
+        (make(skipped=True), "but not everything was checked"),
     ],
 )
 def test_verdict(report: Report, words: str):
