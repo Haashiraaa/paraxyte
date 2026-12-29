@@ -105,6 +105,16 @@ def test_browser_saves_the_page_and_opens_it(own_home: Path, monkeypatch: pytest
     assert saved.exists() and opened == [saved.as_uri()]
 
 
+KEEP_TITLE_HEIGHTS = """window.heights = [];
+const write = CanvasRenderingContext2D.prototype.fillText;
+CanvasRenderingContext2D.prototype.fillText = function (text, x, y) { window.heights.push(y); write.call(this, text, x, y); };"""
+# wait_for_function would need eval, which the page's own rules forbid
+HIGHEST_TITLE = """new Promise(done => {
+  const look = () => window.heights.length ? done(Math.min(...window.heights)) : setTimeout(look, 20);
+  look();
+})"""
+
+
 def test_our_script_runs_in_a_real_browser_and_the_projects_text_does_not(tmp_path: Path):
     """A wrong hash would leave the picture empty without a word, so only a browser can tell."""
     playwright = pytest.importorskip("playwright.sync_api")
@@ -116,11 +126,13 @@ def test_our_script_runs_in_a_real_browser_and_the_projects_text_does_not(tmp_pa
             browser = started.chromium.launch()
         except playwright.Error as exc:
             pytest.skip(str(exc))
-        page = browser.new_page()
+        page = browser.new_page(viewport={"width": 1585, "height": 740})
+        page.add_init_script(KEEP_TITLE_HEIGHTS)
         page.goto(page_file.as_uri())
+        assert page.evaluate(HIGHEST_TITLE) >= 14          # the name of the file is not cut off
         assert page.locator("article:visible .place").inner_text() == "1 of 3"
         page.locator("article:visible .step").last.click()
-        page.wait_for_function("document.querySelector('.row-2').getAttribute('aria-current') === 'true'")
+        page.locator(".row-2[aria-current=true]").wait_for()
         assert page.locator("article:visible .place").inner_text() == "2 of 3"
         assert page.evaluate("window.evil") is None
         browser.close()

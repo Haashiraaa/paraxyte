@@ -3,6 +3,7 @@
 Of a project's text only file names are in it. `templates/scene.js` draws them as a picture, never as part of the page."""
 from __future__ import annotations
 
+import re
 from math import ceil
 from typing import Any
 
@@ -15,12 +16,17 @@ def scene(report: Report) -> dict[str, Any]:
     names = list(dict.fromkeys(issue.finding.file for issue in report.issues))
     findings = [issue.finding for issue in report.issues]
     return {
-        "files": [{"name": name, "rows": rows(report.shapes.get(name, []))} for name in names],
+        "files": [{"name": short(name), "rows": rows(report.shapes.get(name, []))} for name in names],
         "issues": [
             {"file": names.index(found.file), "row": row_of(found, report), "severity": found.severity.value}
             for found in findings
         ],
     }
+
+
+def short(name: str) -> str:
+    """On a site every page has the same start, so only the rest of the address says which one it is."""
+    return re.sub(r"^https?://([^/]+(?=/.))?", "", name)
 
 
 def rows(shape: list[CodeLine]) -> list[tuple[int, int]]:
