@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.1](https://github.com/Haashiraaa/paraxyte/compare/v0.14.0...v0.14.1) (2026-12-29)
+
+
+### Documentation
+
+* add how trying fixes went on a real PC ([#39](https://github.com/Haashiraaa/paraxyte/issues/39)) ([e378b8b](https://github.com/Haashiraaa/paraxyte/commit/e378b8b05c6e522b81481414d79053cfd585543b))
+
 ## [0.14.0](https://github.com/Haashiraaa/paraxyte/compare/v0.13.1...v0.14.0) (2026-12-29)
 
 
