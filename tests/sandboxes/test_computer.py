@@ -26,6 +26,12 @@ def test_slow():
     subprocess.Popen([sys.executable, "-c", "import time; time.sleep(3); open('still-here', 'w')"])
     time.sleep(60)
 """
+LEAVES_ONE_RUNNING = """
+import subprocess, sys
+
+def test_quick():
+    subprocess.Popen([sys.executable, "-c", "import time; time.sleep(2); open('still-here', 'w')"])
+"""
 
 
 @pytest.fixture
@@ -57,6 +63,15 @@ def test_what_the_tests_started_is_stopped_too(tmp_path: Path, sandbox: Computer
     assert "longer than 2 seconds" in sandbox.run_tests(root, 2).detail
 
     time.sleep(3.5)
+    assert not (root / "still-here").exists()
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows cannot find it once the tests are over")
+def test_what_the_tests_left_running_is_stopped(tmp_path: Path, sandbox: Computer):
+    root = project(tmp_path / "app", LEAVES_ONE_RUNNING)
+    assert sandbox.run_tests(root, 60).passed is True
+
+    time.sleep(2.5)
     assert not (root / "still-here").exists()
 
 
