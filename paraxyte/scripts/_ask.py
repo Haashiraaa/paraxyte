@@ -42,7 +42,16 @@ def ask_hidden(question: str) -> str:
     return questionary.password(question, style=STYLE).unsafe_ask().strip()
 
 
+def ask_yes(question: str) -> bool:
+    """Only a yes counts as one: Enter alone means no."""
+    return questionary.confirm(question, default=False, style=STYLE).unsafe_ask()
+
+
 def need_person(instead: str) -> None:
     """Stops when nobody can answer, such as in CI."""
-    if not sys.stdin.isatty():
+    if not is_person():
         raise SettingsError(instead)
+
+
+def is_person() -> bool:
+    return sys.stdin.isatty()

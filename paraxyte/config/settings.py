@@ -42,7 +42,7 @@ class Settings(BaseSettings):
     reporters: list[PluginChoice] = _choices("terminal", "browser")
     github_token: SecretStr | None = Field(default=None, description="read-only, see .env.example")
     github_sign_in: GithubSignIn | None = Field(default=None, description="made by `paraxyte setup github`")
-    server_key: SecretStr | None = Field(default=None, description="made by `paraxyte setup server`")
+    server_key: SecretStr | None = Field(default=None, description="not used any more: up to 0.13 it was saved in .env")
     scan_timeout: int = Field(default=300, ge=10, le=3600, description="seconds for each scanner")
 
     @classmethod

@@ -82,7 +82,7 @@ class Page:
 class Server:
     url: str                # without a page, as https://shop.com
     home: Page
-    proven: bool = False    # shown to belong to the person checking it
+    yours: bool = False     # the person said it is theirs, or that they may check it
 
 
 class ExposedPath(BaseModel):

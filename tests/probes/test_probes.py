@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from paraxyte.exceptions.errors import ProofMissing, ScanFailed
+from paraxyte.exceptions.errors import ScanFailed, SiteNotYours
 from paraxyte.probes import encryption
 from paraxyte.probes.base import Probe
 from paraxyte.probes.encryption import Encryption
@@ -34,9 +34,9 @@ BAD = [
 ]
 
 
-def topics(probe: Probe, address: str, proven: bool = True) -> set[str]:
+def topics(probe: Probe, address: str, yours: bool = True) -> set[str]:
     server = open_server(address)
-    return {f.topic for f in probe.look(Server(server.url, server.home, proven), 5)}
+    return {f.topic for f in probe.look(Server(server.url, server.home, yours), 5)}
 
 
 def test_headers_of_a_careless_site():
@@ -119,9 +119,9 @@ def test_a_site_that_answers_everything_alike_is_clean(status: int):
         assert topics(Exposed(), address) == set()
 
 
-def test_nothing_is_tried_on_a_site_that_is_not_proven():
-    with serve({"/": HOME}) as (address, asked), pytest.raises(ProofMissing, match="paraxyte setup server"):
-        topics(Exposed(), address, proven=False)
+def test_nothing_is_tried_on_a_site_that_is_not_yours():
+    with serve({"/": HOME}) as (address, asked), pytest.raises(SiteNotYours, match="paraxyte setup server"):
+        topics(Exposed(), address, yours=False)
     assert asked == ["/"]
 
 

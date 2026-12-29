@@ -20,8 +20,8 @@ from paraxyte.probes.base import Probe
 from paraxyte.sandboxes.base import Sandbox
 from paraxyte.scanners.base import Scanner
 from paraxyte.schemas import Budget, Change, FixResult, Report
-from paraxyte.servers.proof import is_proven
 from paraxyte.servers.visit import open_server
+from paraxyte.servers.yours import is_yours
 from paraxyte.sources.base import Source
 
 PAGE_TIMEOUT = 15       # seconds for each request to a server
@@ -45,9 +45,8 @@ def check_live(address: str, budget: Budget, settings: Settings) -> Report:
     """Looks at a running server from the outside."""
     probes = [Probe.from_choice(choice) for choice in settings.probes]
     explainer = Explainer.from_choice(settings.explainer)
-    key = settings.server_key.get_secret_value() if settings.server_key else ""
     server = open_server(address)
-    server = replace(server, proven=is_proven(server, key))
+    server = replace(server, yours=is_yours(server.url))
     now = datetime.now().astimezone()
     return check_server(server, probes, explainer, budget, PAGE_TIMEOUT, now)
 

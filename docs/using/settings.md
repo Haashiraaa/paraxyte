@@ -24,7 +24,8 @@ Single lines, such as `budget`, go above the first line with brackets.
 | In `~/.paraxyte` | What it is |
 |---|---|
 | `config.toml` | the settings above |
-| `.env` | your GitHub connection and the key that makes site codes. Keep it to yourself |
+| `.env` | your GitHub connection. Keep it to yourself |
+| `sites.txt` | the sites you said are yours |
 | `reports/` | every report |
 | `tools/` | the downloaded scanners |
 | `tests/` | packages kept for trying fixes without Docker |

@@ -66,7 +66,8 @@ def check_site(address: str, budget: Budget | None = None) -> dict[str, Any]:
     design and accessibility.
 
     `address` is like shop.com or http://localhost:8000. Only use it on a site that the person says is theirs.
-    It does not attack. `budget` is what the person can spend on fixes."""
+    It does not attack. Exposed files are only looked for when the person said in a terminal that the site is theirs.
+    `budget` is what the person can spend on fixes."""
     with plain_errors():
         settings = get_settings()
         report = check_live(address, budget or settings.budget, settings)

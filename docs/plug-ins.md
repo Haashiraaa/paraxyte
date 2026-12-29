@@ -53,6 +53,6 @@ Then try it with `paraxyte check`.
 - A scanner or probe that fails must raise `ScanFailed`, and never return an empty list. The others still run, and the report
   says what was not checked.
 - Plug-ins never import each other.
-- A probe may send what a visitor's browser could send. One that asks for more than the home page first calls `need_proof()`.
+- A probe may send what a visitor's browser could send. One that asks for more than the home page first calls `need_yes()`.
 - The words of the `standard` explainer are in [standard.toml](../paraxyte/explainers/standard.toml), found by the topic of a
   finding (`unfinished` above).

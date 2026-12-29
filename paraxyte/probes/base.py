@@ -12,7 +12,7 @@ class Probe(Plugin):
     """A new probe only has to write `look()`, and to say what it `checks`.
 
     It may send what a visitor's browser could send, and nothing that changes data or tries to break in.
-    A probe that asks for more than the home page must first call `need_proof()` from paraxyte/servers."""
+    A probe that asks for more than the home page must first call `need_yes()` from paraxyte/servers."""
 
     kind = "probe"
     registry: ClassVar = {}

@@ -38,8 +38,8 @@ class ServerError(ParaxyteError, ConnectionError):
     """The server to check cannot be reached, or is not the one that was asked for."""
 
 
-class ProofMissing(ParaxyteError, PermissionError):
-    """Nobody has shown that the server belongs to the person checking it."""
+class SiteNotYours(ParaxyteError, PermissionError):
+    """The person has not said that the site is theirs, or that they may check it."""
 
 
 class SandboxMissing(ParaxyteError, FileNotFoundError):
