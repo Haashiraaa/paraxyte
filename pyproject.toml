@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "paraxyte"
-version = "0.13.1"
+version = "0.14.0"
 description = "Checks a Python web project before it goes live: security holes, bugs and slow code, with fixes."
 readme = "README.md"
 requires-python = ">=3.11"
