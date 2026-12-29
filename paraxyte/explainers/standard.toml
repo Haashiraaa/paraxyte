@@ -205,6 +205,102 @@ risk = "It is fine for a public API. For a private one, it shows strangers where
 fix = "If the API is only for your own site, switch the page off."
 example = "app = FastAPI(openapi_url=None)"
 
+[low-contrast]
+problem = "The text and its background are too close in color."
+risk = "People with weaker eyes, or outside in the sun, cannot read it."
+fix = "Make the text darker or the background lighter, until the contrast is at least 4.5."
+
+[no-alt-text]
+problem = "The picture has no description, which is what a screen reader reads out to people who cannot see it."
+risk = "Blind visitors do not know what is there, and nobody does when the picture fails to load."
+fix = "Say in a few words what the picture shows. Leave the text empty when it is only decoration."
+example = '<img src="shoe.jpg" alt="Red running shoe, side view">'
+
+[no-label]
+problem = "The field is not linked to a text that says what to fill in."
+risk = "People who use a screen reader hear only that there is a field, so they cannot finish the form."
+fix = "Add a label, and link it to the field with `for` and `id`."
+example = '<label for="email">Email</label> <input id="email" name="email">'
+
+[no-name]
+problem = "It only shows a picture or a symbol, and has no text that says what it does."
+risk = "People who use a screen reader or their voice cannot tell what it is for."
+fix = "Put text in it, or give it a name with aria-label."
+example = '<button aria-label="Search">...</button>'
+
+[no-language]
+problem = "The page does not say which language it is written in."
+risk = "Screen readers may read it out in the wrong accent, and browsers cannot offer a good translation."
+fix = "Name the language in the first tag of the page."
+example = '<html lang="en">'
+
+[no-title]
+problem = "The browser tab has nothing to show."
+risk = "People cannot find your page among their tabs, and search engines have no name for it."
+fix = "Give each page its own short title."
+example = "<title>Running shoes - My shop</title>"
+
+[no-zoom]
+problem = "The page switches zooming off."
+risk = "People who need bigger text cannot make it bigger."
+fix = "Take maximum-scale and user-scalable out of the viewport tag."
+example = '<meta name="viewport" content="width=device-width, initial-scale=1">'
+
+[small-target]
+problem = "It is smaller than 24 by 24 pixels, and too close to the next one."
+risk = "People miss it, or tap the wrong one, above all on a phone."
+fix = "Add padding, so the part that can be tapped is bigger than what you see."
+example = "nav a { padding: 12px; }"
+
+[accessibility]
+problem = "The page breaks a rule that keeps it usable for people with a disability."
+risk = "Some people cannot use this part, for example with a screen reader or without a mouse."
+fix = "Look the title up in the list of rules on dequeuniversity.com, which shows how to correct each one."
+
+[not-for-phones]
+problem = "The page does not tell phones to use their own width."
+risk = "Everything is tiny on a phone, which is what most people visit with."
+fix = "Add this tag to the head of every page, then look at the page on a phone."
+example = '<meta name="viewport" content="width=device-width, initial-scale=1">'
+
+[too-wide]
+problem = "Something on the page is wider than the screen."
+risk = "Part of the page is cut off, and people have to push it from side to side to read it."
+fix = "Give wide things a width that can shrink, and let rows of items wrap onto the next line."
+example = "img, table { max-width: 100%; }"
+
+[small-text]
+problem = "Some text is so small that many people have to zoom in."
+risk = "They skip it, also when it is the price or the terms."
+fix = "Use at least 16 pixels for text that people read, and 12 for small notes."
+
+[broken-picture]
+problem = "The page asks for a picture that is not there."
+risk = "Visitors see an empty box, and the site looks neglected."
+fix = "Correct the address of the picture, or put the file back. Capitals in file names count on most servers."
+
+[script-error]
+problem = "A script on the page stopped with an error when the page opened."
+risk = "Whatever comes after it does not work, such as a menu or a button to pay."
+fix = "Open the page, press F12 and look at the Console. It names the file and the line."
+
+[many-fonts]
+problem = "The page mixes many fonts."
+risk = "It looks unplanned, and each font is one more file to wait for."
+fix = "Choose two at most: one for headings and one for everything else."
+
+[many-sizes]
+problem = "The page uses many text sizes that are close to each other."
+risk = "People cannot see at a glance what matters most."
+fix = "Choose about five sizes, give them names, and use only those."
+example = ":root { --small: 14px; --text: 16px; --big: 20px; --title: 32px; }"
+
+[look-alike-colors]
+problem = "Several colors are almost the same, which usually means they were typed by hand each time."
+risk = "The page looks slightly uneven, and changing a color means finding every copy."
+fix = "Choose one of each pair, give it a name, and use the name everywhere."
+example = ":root { --ink: #222222; }"
+
 [query-in-loop]
 problem = "The query is inside a loop, so 100 items mean 100 trips to the database."
 risk = "The page gets slower with every item you add, and may stop working when many people visit at once."
@@ -258,3 +354,8 @@ fix = "Read the line with the title in mind, and change it so that the intent is
 problem = "This code does more work than it needs to."
 risk = "It gets slower as the data grows."
 fix = "Use the form named in the title."
+
+[design]
+problem = "Something about the way the page looks makes it harder to use."
+risk = "Visitors may misread the page or leave."
+fix = "Look at the part named here on a phone and on a computer, and change it so that it is easy to read and use."

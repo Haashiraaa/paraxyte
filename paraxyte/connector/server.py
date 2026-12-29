@@ -62,7 +62,8 @@ def check_github(repository: str, budget: Budget | None = None) -> dict[str, Any
 
 @server.tool(title="Look at a running site", annotations=READS)
 def check_site(address: str, budget: Budget | None = None) -> dict[str, Any]:
-    """Looks at a running website from the outside: encryption, browser protections and exposed files.
+    """Looks at a running website from the outside: encryption, browser protections, exposed files,
+    design and accessibility.
 
     `address` is like shop.com or http://localhost:8000. Only use it on a site that the person says is theirs.
     It does not attack. `budget` is what the person can spend on fixes."""

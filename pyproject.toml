@@ -23,7 +23,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pyright>=1.1", "pytest>=8", "pytest-cov>=6", "pytest-xdist>=3"]
+design = ["playwright>=1.55,<2"]
+dev = ["paraxyte[design]", "pyright>=1.1", "pytest>=8", "pytest-cov>=6", "pytest-xdist>=3"]
 
 [project.scripts]
 paraxyte = "paraxyte.scripts.cli:main"
@@ -32,7 +33,7 @@ paraxyte = "paraxyte.scripts.cli:main"
 include = ["paraxyte*"]
 
 [tool.setuptools.package-data]
-paraxyte = ["rules/*", "programs/*.toml", "explainers/*.toml", "probes/*.toml", "reporters/templates/*", "reporters/fonts/*"]
+paraxyte = ["rules/*", "programs/*.toml", "explainers/*.toml", "probes/*.toml", "browser/*.js", "browser/*.txt", "reporters/templates/*", "reporters/fonts/*"]
 
 [tool.ruff]
 line-length = 100

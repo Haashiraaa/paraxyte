@@ -1,0 +1,49 @@
+# What axe-core's rules are called in the report. A rule that is not here is shown in axe-core's own words.
+# {count} becomes "1 text" or "3 texts", from `noun`.
+
+[color-contrast]
+topic = "low-contrast"
+title = "{count} hard to read against the background"
+noun = "text"
+
+[image-alt]
+topic = "no-alt-text"
+title = "{count} without a description"
+noun = "picture"
+
+[label]
+topic = "no-label"
+title = "{count} without a label"
+noun = "form field"
+
+[select-name]
+topic = "no-label"
+title = "{count} without a label"
+noun = "drop-down list"
+
+[button-name]
+topic = "no-name"
+title = "{count} without a name"
+noun = "button"
+
+[link-name]
+topic = "no-name"
+title = "{count} without a name"
+noun = "link"
+
+[html-has-lang]
+topic = "no-language"
+title = "The page does not say which language it is in"
+
+[document-title]
+topic = "no-title"
+title = "The page has no title"
+
+[meta-viewport]
+topic = "no-zoom"
+title = "People cannot zoom in on the page"
+
+[target-size]
+topic = "small-target"
+title = "{count} too small to tap"
+noun = "button or link"

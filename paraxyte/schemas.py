@@ -33,6 +33,7 @@ class Category(StrEnum):
     SECURITY = "security"
     BUGS = "bugs"
     SLOW = "slow code"
+    DESIGN = "design"
 
 
 class Budget(StrEnum):
@@ -96,6 +97,52 @@ class ExposedPath(BaseModel):
 
 
 @dataclass(frozen=True)
+class ScreenSize:
+    name: str
+    width: int
+    height: int
+
+
+@dataclass(frozen=True)
+class PageView:
+    """What a browser measured on one page at one size. The texts are the start of each element's HTML."""
+
+    size: ScreenSize
+    width: int                          # what the page thinks the screen's width is
+    needed: int                         # the width it takes up
+    made_for_phones: bool
+    small: list[str]
+    broken: list[str]                   # pictures that did not load
+    wide: list[str]                     # elements that stick out
+    fonts: dict[str, int]               # how often each is used
+    sizes: dict[str, int]
+    colors: dict[str, int]
+    broken_rules: list[dict[str, Any]]  # from axe-core
+    errors: list[str]                   # from the page's own scripts
+
+
+class DesignSettings(BaseModel):
+    program: str = ""                   # a browser of your own, such as /usr/bin/chromium
+
+
+class DesignRule(BaseModel):
+    """What one of axe-core's rules is called in the report."""
+
+    topic: str
+    title: str
+    noun: str = ""
+
+
+@dataclass(frozen=True)
+class DesignProblem:
+    topic: str
+    title: str
+    severity: Severity = Severity.LOW
+    sample: str = ""
+    advice: str = ""
+
+
+@dataclass(frozen=True)
 class ProjectChoice:
     """A project the person can pick from a list."""
 
@@ -150,6 +197,7 @@ class Finding:
     line: int = 0           # 0 when the problem is in the file as a whole
     advice: str = ""        # a fix only the scanner can know, such as the version to upgrade to
     secret: bool = False    # the line holds a secret, so it must never be shown
+    sample: str = ""        # on a server: the piece of the page that it is about
 
 
 @dataclass(frozen=True)
