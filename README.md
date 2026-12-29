@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
-  <img src="docs/images/logo.svg" width="72" alt="">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Haashiraaa/paraxyte/main/docs/images/logo-dark.svg">
+  <img src="https://raw.githubusercontent.com/Haashiraaa/paraxyte/main/docs/images/logo.svg" width="72" alt="">
 </picture>
 
 # Paraxyte
@@ -10,10 +10,13 @@ slow code, explains each one in plain words, and says how to fix it for free. It
 it never runs its code.
 
 ```bash
-pip install -e .
+pipx install paraxyte
 paraxyte setup tools        # downloads three of the five scanners, once
 paraxyte check ../shop
 ```
+
+New to this? The [install guide](https://github.com/Haashiraaa/paraxyte/blob/main/docs/install.md) goes step by step, for Windows, Linux and macOS. The other
+pages are in [docs](https://github.com/Haashiraaa/paraxyte/blob/main/docs/README.md).
 
 You get a summary in the terminal and a full report in the browser: a radar of every problem, the file each one is in,
 and how to fix it. Pick a dot, a line or a title to see more. The page runs no scripts and works offline. Reports are saved in `~/.paraxyte/reports`,
@@ -64,7 +67,7 @@ and changes nothing. On your own computer, use an address like `http://localhost
 |---|---|
 | encryption | No encryption, a bad or ending certificate, TLS 1.0 and 1.1, pages that also work without `https://` |
 | headers | Missing browser protections, cookies without `Secure` or `HttpOnly`, version numbers |
-| exposed | `.env`, `.git`, database files and debug pages that [anyone can open](paraxyte/probes/exposed.toml) |
+| exposed | `.env`, `.git`, database files and debug pages that [anyone can open](https://github.com/Haashiraaa/paraxyte/blob/main/paraxyte/probes/exposed.toml) |
 | design | Text that is hard to read, missing labels, a page too wide for a phone, broken pictures, script errors, a jumble of fonts, sizes or colors |
 
 The exposed check asks for private files by name, so it only runs on a site that you have shown to be yours.
@@ -74,11 +77,11 @@ an exposed file is never shown or saved. Your own computer needs no proof.
 The design check opens the page in a real browser, so it needs two more things, once:
 
 ```bash
-pip install -e ".[design]"
+pipx install --force "paraxyte[design]"
 paraxyte setup browser      # not needed if you have Chrome, Edge or Chromium
 ```
 
-Everything it looks for is in [docs/checks.md](docs/checks.md). Without a browser the other checks still run.
+Everything it looks for is in [docs/checks.md](https://github.com/Haashiraaa/paraxyte/blob/main/docs/checks.md). Without a browser the other checks still run.
 
 Only the home page is looked at, and no list of known holes in server programs is used yet.
 
@@ -116,7 +119,7 @@ next time, in a Docker image named `paraxyte-tests` or in `~/.paraxyte/tests`.
 
 | Scanner | Looks for | Comes with |
 |---|---|---|
-| Opengrep, with [our own rules](paraxyte/rules) | Holes and slow queries in Flask, Django and FastAPI apps | `setup tools` |
+| Opengrep, with [our own rules](https://github.com/Haashiraaa/paraxyte/blob/main/paraxyte/rules) | Holes and slow queries in Flask, Django and FastAPI apps | `setup tools` |
 | Bandit | Security holes in Python | `pip install` |
 | Ruff | Bugs and slow code | `pip install` |
 | OSV-Scanner | Packages with known security holes | `setup tools` |
@@ -124,7 +127,7 @@ next time, in a Docker image named `paraxyte-tests` or in `~/.paraxyte/tests`.
 
 Three scanners are separate programs, not Python packages. `paraxyte setup tools` asks first, then downloads them from
 their own GitHub releases into `~/.paraxyte/tools`. Each is one fixed version, and is only installed when its fingerprint
-matches the one in [downloads.toml](paraxyte/programs/downloads.toml). To use a copy of your own, see Settings.
+matches the one in [downloads.toml](https://github.com/Haashiraaa/paraxyte/blob/main/paraxyte/programs/downloads.toml). To use a copy of your own, see Settings.
 
 When a scanner is missing or fails, the others still run, and the report says what was not checked.
 
@@ -160,7 +163,7 @@ name = "docker"
 settings = { image = "python:3.13-slim" }
 ```
 
-Secrets go in `.env` in the same folder, see [.env.example](.env.example). `PARAXYTE_HOME` moves the whole folder.
+Secrets go in `.env` in the same folder, see [.env.example](https://github.com/Haashiraaa/paraxyte/blob/main/.env.example). `PARAXYTE_HOME` moves the whole folder.
 
 ## How it is built
 
@@ -190,9 +193,10 @@ ruff check . && pyright && pytest -q -n auto
 ```
 
 The test of our own rules is skipped until you have run `paraxyte setup tools`. CI always runs it.
-The tests of the sandbox are skipped when Docker is not running. Releases: [docs/releasing.md](docs/releasing.md).
+The tests of the sandbox are skipped when Docker is not running. Releases: [docs/releasing.md](https://github.com/Haashiraaa/paraxyte/blob/main/docs/releasing.md).
 
 ## License
 
-[Apache-2.0](LICENSE). Copyright 2026 Haashiraaa. The two fonts in `paraxyte/reporters/fonts` are under the SIL Open Font
+[Apache-2.0](https://github.com/Haashiraaa/paraxyte/blob/main/LICENSE). Copyright 2026 Haashiraaa. The two fonts in `paraxyte/reporters/fonts` are under the SIL Open Font
 License, which is next to them.
+The accessibility checker axe-core, in `paraxyte/browser`, is included under the MPL-2.0.

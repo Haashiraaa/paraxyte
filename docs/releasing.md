@@ -18,7 +18,9 @@ Releases happen **only from `main`**.
    (`pyproject.toml`, `.release-please-manifest.json`).
 4. **A person merges that pull request when they want to ship.** Merging creates the tag
    `vX.Y.Z` and a GitHub Release with the same notes. Until then nothing is tagged.
-5. A server deploys a tag, not a branch tip.
+5. The same workflow then builds that tag and publishes it on [PyPI](https://pypi.org/project/paraxyte/), so
+   `pipx install paraxyte` and `pipx upgrade paraxyte` get it. A version on PyPI can never be replaced, only followed by a
+   newer one.
 
 ## What each commit type does
 
@@ -44,6 +46,20 @@ warns about any commit on a branch that is not in this form. It never fails the 
 3. **Protect `main`:** Settings → Rules → Rulesets (or Branches) → target `main`: require a pull
    request, require the status check **`ci-ok`**, and block force pushes and deletion. Private
    repositories on GitHub's Free plan may not enforce this; then rely on deploying tags only.
+
+4. **Let PyPI trust this repository**, once. No token is needed.
+   Sign in on [pypi.org](https://pypi.org) (two-factor sign-in is required), open **Publishing** under your account, and add
+   a GitHub publisher with these values:
+
+   | Field | Value |
+   |---|---|
+   | PyPI project name | `paraxyte` |
+   | Owner | `Haashiraaa` |
+   | Repository name | `paraxyte` |
+   | Workflow name | `release.yml` |
+   | Environment name | `pypi` |
+
+   The name `paraxyte` is only yours after the first publish, so don't wait long between this and a release.
 
 ## First release
 
@@ -71,3 +87,5 @@ branch and on `main`. So check that `main` is green before merging a release pul
   END_COMMIT_OVERRIDE
   ```
 - **The Release workflow fails with a permissions error:** setup step 1 or 2 was missed.
+- **Only its `publish` job fails:** setup step 4 was missed, or a value there is different. Correct it, then choose
+  "Re-run failed jobs" on that run. The release does not have to be made again.

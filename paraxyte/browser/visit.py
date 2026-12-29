@@ -16,7 +16,7 @@ if TYPE_CHECKING:
     from playwright.sync_api import Browser, Page, Playwright
 
 FOLDER = Path(__file__).parent
-INSTALL = "Run `pip install \"paraxyte[design]\"`, then `paraxyte setup browser`."
+INSTALL = "Run `pipx install --force \"paraxyte[design]\"`, then `paraxyte setup browser`."
 INSTALLED = ("chromium", "chromium-browser", "google-chrome", "google-chrome-stable")
 SETTLE = 3000               # milliseconds a page gets to finish after it has loaded
 SIZES = (ScreenSize("phone", 390, 844), ScreenSize("computer", 1280, 800))
