@@ -5,45 +5,72 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
-{# no scripts and no outside requests: nothing in a project's code can run here or call out #}
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:">
+{# only our own script may run, known by its hash, and nothing may be asked of the internet: a project's code can do neither #}
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{{ script_hash }}'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'">
 <title>{{ report.project }}: Paraxyte report</title>
 <style>
 @font-face { font-family: "Exo 2"; font-weight: 100 900; src: url(data:font/woff2;base64,{{ font("exo-2") }}) format("woff2"); }
 @font-face { font-family: "JetBrains Mono"; font-weight: 100 800; src: url(data:font/woff2;base64,{{ font("jetbrains-mono") }}) format("woff2"); }
 {% include "report.css" %}
-{# without scripts, the address picks the issue: #issue-3 shows everything marked pick-3 #}
+{# the address picks the issue: #issue-3 shows everything marked pick-3, also without the script #}
 {% for issue in report.issues %}
 #issue-{{ loop.index }}:target ~ * .pick-{{ loop.index }} { display: block; }
-#issue-{{ loop.index }}:target ~ * .row-{{ loop.index }} { background: var(--lit); }
+#issue-{{ loop.index }}:target ~ * .row-{{ loop.index }} { background: var(--lit); box-shadow: inset 0 0 0 1px var(--edge); }
 {% endfor %}
-{% for category in categories %}
-#tab-{{ loop.index }}:checked ~ .columns .row:not(.kind-{{ loop.index }}) { display: none; }
+{% for severity in severities if report.count(severity) %}
+#only-{{ severity.value }}:checked ~ * .row:not(.{{ severity.value }}) { display: none; }
+#only-{{ severity.value }}:checked ~ * [for=only-{{ severity.value }}] { border-color: var(--c); background: var(--lit); color: var(--ink); }
+#only-{{ severity.value }}:focus-visible ~ * [for=only-{{ severity.value }}] { outline: 2px solid #fff; outline-offset: 2px; }
 {% endfor %}
 </style>
 </head>
 <body>
 <header class="top">
-  <svg viewBox="0 0 120 100" width="34" height="28" aria-hidden="true">{% include "mark.svg" %}</svg>
+  <svg viewBox="0 0 120 100" width="36" height="30" aria-hidden="true">{% include "mark.svg" %}</svg>
   <span class="word">Paraxyte</span>
+  <span class="quiet">{{ report.project }}, checked {{ report.checked_at.strftime("%d %B %Y at %H:%M") }}</span>
 </header>
 <main>
-  <h1>{{ verdict }}</h1>
-  <p class="quiet">{{ report.project }}, checked {{ report.checked_at.strftime("%d %B %Y at %H:%M") }}</p>
-  {% if not_run %}<p><a href="#skipped">{{ not_run }}</a></p>{% endif %}
+  {% if report.issues %}
+  <input type="radio" name="level" id="only-all" value="" checked aria-label="All issues">
+  {% for severity in severities if report.count(severity) %}
+  <input type="radio" name="level" id="only-{{ severity.value }}" value="{{ severity.value }}" aria-label="Only {{ severity.value }}">
+  {% endfor %}
+  {% endif %}
+
+  <div class="say">
+    <h1>{{ verdict }}</h1>
+    {% if report.issues %}
+    <div class="levels">
+      <label for="only-all"><strong>{{ report.issues | length }}</strong>All</label>
+      {% for severity in severities if report.count(severity) %}
+      <label for="only-{{ severity.value }}" class="{{ severity.value }}"><strong>{{ report.count(severity) }}</strong>{{ severity.value | capitalize }}</label>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if not_run %}<p class="missed"><a href="#skipped">{{ not_run }}</a></p>{% endif %}
+  </div>
 
   {% for issue in report.issues %}<i class="target" id="issue-{{ loop.index }}"></i>{% endfor %}
-  <div class="stage">
-    <div class="scene{% if not report.issues %} empty{% endif %}" aria-hidden="true">
-      <div class="glow"></div>
-      <div class="floor"><div class="sweep"></div></div>
-      {% include "radar.svg" %}
-    </div>
+  <div class="stage{% if not report.issues %} empty{% endif %}">
+    {% if report.issues %}
+    <nav class="list" aria-label="All issues">
+      {% for issue in report.issues %}
+      <a class="row row-{{ loop.index }} {{ issue.finding.severity.value }}{% if loop.first %} first{% endif %}" href="#issue-{{ loop.index }}">{{ issue.finding.title }}<span class="where">{{ where(issue.finding) }}</span></a>
+      {% endfor %}
+    </nav>
+    {% endif %}
+    <div class="scene" aria-hidden="true"><canvas></canvas></div>
     <div class="details">
       {% for issue in report.issues %}
       {% set finding, text = issue.finding, issue.explanation %}
-      <article class="pick pick-{{ loop.index }}{% if loop.first %} first{% endif %}">
-        <p class="tag {{ finding.severity.value }}">{{ finding.severity.value | capitalize }}, {{ finding.category.value }}</p>
+      <article class="pick pick-{{ loop.index }} {{ finding.severity.value }}{% if loop.first %} first{% endif %}">
+        <div class="bar">
+          <strong class="tag">{{ finding.severity.value | capitalize }}, {{ finding.category.value }}</strong>
+          <span class="place">{{ loop.index }} of {{ loop.length }}</span>
+          <a class="step" href="#issue-{{ loop.index - 1 or loop.length }}" aria-label="Previous issue">‹</a>
+          <a class="step" href="#issue-{{ loop.index % loop.length + 1 }}" aria-label="Next issue">›</a>
+        </div>
         <h2>{{ finding.title }}</h2>
         <p>{{ text.problem }} {{ text.risk }}</p>
         <div class="code">
@@ -62,33 +89,6 @@
       {% endfor %}
     </div>
   </div>
-
-  {% if report.issues %}
-  <section class="list" aria-label="All issues">
-    {% if categories | length > 1 %}
-    <input type="radio" name="tab" id="tab-0" checked><label for="tab-0">All {{ report.issues | length }}</label>
-    {% for category in categories %}
-    <input type="radio" name="tab" id="tab-{{ loop.index }}"><label for="tab-{{ loop.index }}">{{ category.value | capitalize }} {{ report.issues | selectattr("finding.category", "equalto", category) | list | length }}</label>
-    {% endfor %}
-    {% endif %}
-    <div class="columns">
-      {% for severity in severities if report.count(severity) %}
-      <section>
-        <h2 class="{{ severity.value }}">
-          <span class="dial"><svg viewBox="0 0 200 200" aria-hidden="true"><path class="track" d="{{ radar.dial(1, 1) }}"/><path d="{{ radar.dial(report.count(severity), report.issues | length) }}"/></svg>{{ report.count(severity) }}</span>
-          <span class="name">{{ severity.value | capitalize }}</span>
-        </h2>
-        {% for issue in report.issues %}
-        {% if issue.finding.severity is sameas severity %}
-        <a class="row row-{{ loop.index }} kind-{{ categories.index(issue.finding.category) + 1 }}{% if loop.first %} first{% endif %}" href="#issue-{{ loop.index }}">{{ issue.finding.title }}<span class="where">{{ where(issue.finding) }}</span></a>
-        {% endif %}
-        {% endfor %}
-      </section>
-      {% endfor %}
-    </div>
-    {% if none in spots %}<p class="quiet">The radar only has room for the first {{ spots | reject("none") | list | length }}.</p>{% endif %}
-  </section>
-  {% endif %}
 
   {% if report.skipped %}
   <section class="skipped" id="skipped">
@@ -113,5 +113,8 @@
     {% if report.ran %}Checks that ran: {{ report.ran | join(", ") }}. {% endif %}{{ limits(report) }}
   </footer>
 </main>
+{# numbers and file names for the picture. This is data and never runs, and tojson escapes it for the page #}
+<script type="application/json" id="scene-data">{{ scene | tojson }}</script>
+<script>{{ script | safe }}</script>
 </body>
 </html>

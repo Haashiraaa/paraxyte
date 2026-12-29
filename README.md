@@ -13,7 +13,7 @@ words and says how to fix it, for free if that is your budget.
 
 ## What you get
 
-![A Paraxyte report: a radar of every problem, with the chosen one explained beside it and how to fix it](https://raw.githubusercontent.com/Haashiraaa/paraxyte/main/docs/images/report.png)
+![A Paraxyte report: every problem in a list, the files in 3D with the chosen line lit up, and how to fix it](https://raw.githubusercontent.com/Haashiraaa/paraxyte/main/docs/images/report.png)
 
 **One report for everything.** Five scanners look for security holes, bugs, slow code, packages with known holes, and
 passwords left in files. The short version is in your terminal, the full one opens in your browser:

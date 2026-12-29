@@ -36,7 +36,7 @@ paraxyte/
   sources/       local.py, github.py                 scanners/    opengrep, bandit, ruff, osv, gitleaks
   probes/        encryption, headers, exposed, design    sandboxes/   docker.py, computer.py
   explainers/    standard.py, its words in standard.toml
-  reporters/     terminal.py, browser.py, radar.py, and the page's template
+  reporters/     terminal.py, browser.py, scene.py, and the page in templates/ (scene.js draws the 3D picture)
   rules/         our own rules for Opengrep
   programs/      which scanners to download, and their fingerprints
   servers/       visits a site, and remembers which ones you said are yours

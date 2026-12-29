@@ -228,18 +228,6 @@ class CodeLine:
 
 
 @dataclass(frozen=True)
-class Spot:
-    """Where one issue is drawn in the browser report. Each path is SVG, and empty when not drawn."""
-
-    x: float
-    y: float
-    size: int
-    line: str               # its line in the floating file
-    lifted: str             # the same line once it is picked
-    beam: str               # from that line to its dot on the radar
-
-
-@dataclass(frozen=True)
 class Skipped:
     """A check that did not run. The report must say so, or silence would look like a clean result."""
 

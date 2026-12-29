@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 import webbrowser
 from base64 import b64encode
+from hashlib import sha256
 from pathlib import Path
 
 from haashi.utility import FileHandler
@@ -11,12 +12,13 @@ from jinja2 import Environment, PackageLoader, StrictUndefined
 from pydantic import BaseModel
 
 from paraxyte.config.settings import home
-from paraxyte.reporters import radar
 from paraxyte.reporters.base import Reporter
-from paraxyte.schemas import Budget, Category, Report, Severity
+from paraxyte.reporters.scene import scene
+from paraxyte.schemas import Budget, Report, Severity
 from paraxyte.wording import limits, not_run, plural, verdict, where
 
 FONTS = Path(__file__).parent / "fonts"
+SCRIPT = Path(__file__).parent / "templates" / "scene.js"
 
 
 class BrowserSettings(BaseModel):
@@ -54,11 +56,12 @@ def render(report: Report) -> str:
         autoescape=True,
         undefined=StrictUndefined,
     )
+    script = SCRIPT.read_text(encoding="utf-8")
     return pages.get_template("report.html").render(
         report=report,
-        radar=radar,
-        spots=radar.spots(report),
-        files=list(dict.fromkeys(issue.finding.file for issue in report.issues)),
+        scene=scene(report),
+        script=script,
+        script_hash=b64encode(sha256(script.encode()).digest()).decode(),
         font=font,
         verdict=verdict(report),
         limits=limits,
@@ -66,7 +69,6 @@ def render(report: Report) -> str:
         plural=plural,
         not_run=not_run(report.skipped),
         severities=list(Severity),
-        categories=[c for c in Category if any(i.finding.category is c for i in report.issues)],
         show_paid=report.budget is not Budget.FREE,
     )
 

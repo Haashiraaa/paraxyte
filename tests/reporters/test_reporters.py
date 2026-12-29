@@ -1,14 +1,17 @@
 from __future__ import annotations
 
+import re
+from base64 import b64encode
 from dataclasses import replace
 from datetime import UTC, datetime
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
 
 from paraxyte.reporters.browser import Browser, render
 from paraxyte.reporters.terminal import Terminal
-from paraxyte.schemas import Budget, CodeLine, Explanation, Issue, Note, Report, Severity, Skipped
+from paraxyte.schemas import Budget, Explanation, Issue, Note, Report, Severity, Skipped
 from paraxyte.wording import verdict
 from tests.fakes import finding
 
@@ -30,7 +33,15 @@ def test_the_page_asks_for_nothing_from_outside():
     page = render(make(title="A hole"))
     assert "default-src 'none'" in page
     assert page.count("url(") == page.count("url(data:") + page.count("url(#")
-    assert "http://" not in page and "https://" not in page and "<script" not in page
+    assert "http://" not in page and "https://" not in page
+
+
+def test_only_our_own_script_may_run():
+    page = render(make(title="A hole", file="</script><script>evil()</script>.py"))
+    allowed = re.findall(r"script-src '([^']+)'", page)
+    script = re.findall(r"<script>(.*?)</script>", page, re.DOTALL)
+    assert len(script) == 1 and "evil" not in script[0]
+    assert allowed == [f"sha256-{b64encode(sha256(script[0].encode()).digest()).decode()}"]
 
 
 def test_every_issue_can_be_picked_without_scripts():
@@ -39,12 +50,6 @@ def test_every_issue_can_be_picked_without_scripts():
     for number in (1, 2, 3):
         assert f'id="issue-{number}"' in page and f"#issue-{number}:target" in page
         assert f'href="#issue-{number}"' in page and f'<article class="pick pick-{number}' in page
-
-
-def test_a_file_with_an_issue_is_drawn():
-    report = make(line=2)
-    drawn = render(replace(report, shapes={"app.py": [CodeLine(0, 20), CodeLine(4, 30)]}))
-    assert 'class="lifted"' in drawn and 'class="lifted"' not in render(report)
 
 
 def test_paid_options_only_when_the_budget_allows():
@@ -98,3 +103,24 @@ def test_browser_saves_the_page_and_opens_it(own_home: Path, monkeypatch: pytest
     Browser().show(make())
     saved = own_home / "reports" / "shop-20260102-030400.html"
     assert saved.exists() and opened == [saved.as_uri()]
+
+
+def test_our_script_runs_in_a_real_browser_and_the_projects_text_does_not(tmp_path: Path):
+    """A wrong hash would leave the picture empty without a word, so only a browser can tell."""
+    playwright = pytest.importorskip("playwright.sync_api")
+    evil = make(title="</script><script>window.evil = 1</script>", file="<img src=x onerror=window.evil=1>")
+    page_file = tmp_path / "report.html"
+    page_file.write_text(render(replace(evil, issues=evil.issues * 3)), encoding="utf-8")
+    with playwright.sync_playwright() as started:
+        try:
+            browser = started.chromium.launch()
+        except playwright.Error as exc:
+            pytest.skip(str(exc))
+        page = browser.new_page()
+        page.goto(page_file.as_uri())
+        assert page.locator("article:visible .place").inner_text() == "1 of 3"
+        page.locator("article:visible .step").last.click()
+        page.wait_for_function("document.querySelector('.row-2').getAttribute('aria-current') === 'true'")
+        assert page.locator("article:visible .place").inner_text() == "2 of 3"
+        assert page.evaluate("window.evil") is None
+        browser.close()
