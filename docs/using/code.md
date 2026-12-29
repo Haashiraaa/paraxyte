@@ -16,8 +16,12 @@ When a scanner is missing or fails, the others still run, and the report says wh
 
 ## Packages
 
-They are read from `requirements.txt`, a lock file, or the `[project]` table of `pyproject.toml`. When no exact version is
-given, the newest one is checked if it can be worked out. Packages that could not be checked are named in the report.
+They are read from `requirements.txt`, a lock file, or the `[project]` table of `pyproject.toml`. When a list only
+gives a range, such as `mcp>=2.4,<3`, the newest version in that range is checked, because that is what installing the project
+now would bring. **An older version on your server can have holes that this misses.** A lock file has the exact versions.
+
+Packages that could not be checked, such as private ones, are named in the report. When the versions in a list do not go
+together, the packages that they bring along are not checked.
 
 Lists in `setup.py`, or made for Poetry without its lock file, can't be read.
 
