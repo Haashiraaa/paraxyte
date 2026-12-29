@@ -19,7 +19,7 @@ words and says how to fix it, for free if that is your budget.
 passwords left in files. The short version is in your terminal, the full one opens in your browser:
 
 ```
-Not ready to go live. Fix 3 critical issues first.
+Not ready to go live. Fix 11 critical issues first.
 
 critical  Text from a visitor is put straight into a database query
           shop.py, line 22

@@ -16,7 +16,7 @@ is not run.
 First the verdict, then every problem, the most serious first:
 
 ```
-Not ready to go live. Fix 3 critical issues first.
+Not ready to go live. Fix 11 critical issues first.
 
 critical  The key that protects logins is written in the code
           shop.py, line 15
