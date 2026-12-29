@@ -47,6 +47,9 @@ paraxyte/
   config/        settings.py, config_file.py, env_file.py
   exceptions/    errors.py: every custom error
   schemas.py     every settings model and shared data type
+  languages.py   which languages a project uses
+  newer.py       asks PyPI if a newer Paraxyte can read a language
+  own.py         loads the scanners that people wrote for themselves
   wording.py     sentences that every reporter uses
   scripts/       cli.py and check.py, and setup/ with one file for each `paraxyte setup ...`
 tests/           laid out like the package, with practice_apps/ to find mistakes in

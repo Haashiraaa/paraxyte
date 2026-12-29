@@ -11,7 +11,7 @@ requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "Haashiraaa" }]
-keywords = ["security", "scanner", "code-quality", "secrets", "plugins", "python", "django", "flask", "fastapi", "accessibility", "mcp"]
+keywords = ["security", "scanner", "code-quality", "secrets", "plugins", "python", "django", "flask", "fastapi", "accessibility", "mcp", "checks-python"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Environment :: Console",
@@ -50,7 +50,7 @@ paraxyte = "paraxyte.scripts.cli:main"
 include = ["paraxyte*"]
 
 [tool.setuptools.package-data]
-paraxyte = ["rules/*", "programs/*.toml", "explainers/*.toml", "probes/*.toml", "browser/*.js", "browser/*.txt", "reporters/templates/*", "reporters/fonts/*"]
+paraxyte = ["rules/*", "scripts/setup/*.txt", "programs/*.toml", "explainers/*.toml", "probes/*.toml", "browser/*.js", "browser/*.txt", "reporters/templates/*", "reporters/fonts/*"]
 
 [tool.ruff]
 line-length = 100

@@ -1,0 +1,32 @@
+"""A scanner for LANGUAGE. Paraxyte uses it in every check, because it is in this folder."""
+from __future__ import annotations
+
+import re
+
+from paraxyte.languages import files_in
+from paraxyte.scanners.base import Scanner
+from paraxyte.schemas import Category, Finding, Project, Severity
+
+# What to look for in each line, what to call it, how bad it is, and how to fix it. Add your own here.
+# The first part is a regular expression. Try them out on https://regex101.com
+RULES = [
+    (r"\b(TODO|FIXME)\b", "This is not finished", Severity.LOW, "Finish it, or take the note out."),
+]
+
+
+class Own(Scanner):
+    name = "own-NAME"
+    checks = "mistakes in LANGUAGE"
+    languages = ("LANGUAGE",)
+
+    def scan(self, project: Project, timeout: int) -> list[Finding]:
+        return [
+            Finding(
+                scanner=self.name, rule=title, topic=f"{self.name}:{title}", title=title, severity=severity,
+                category=Category.BUGS, file=path.relative_to(project.root).as_posix(), line=number, advice=fix,
+            )
+            for path in files_in(project.root, *self.languages)
+            for number, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1)
+            for pattern, title, severity, fix in RULES
+            if re.search(pattern, line)
+        ]

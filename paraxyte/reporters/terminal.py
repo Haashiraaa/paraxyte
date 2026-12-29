@@ -8,7 +8,7 @@ from haashi.utility import Colors
 
 from paraxyte.reporters.base import Reporter
 from paraxyte.schemas import Issue, Report, Severity
-from paraxyte.wording import not_run, verdict, where
+from paraxyte.wording import not_read, not_run, verdict, where
 
 COLOURS = {
     Severity.CRITICAL: Colors.BRIGHT_RED,
@@ -25,11 +25,15 @@ class Terminal(Reporter):
         print(f"\n{paint(verdict(report), Colors.BOLD)}")
         if report.skipped:
             print(paint(not_run(report.skipped), Colors.YELLOW))
+        if report.unread:
+            print(paint(not_read(report), Colors.YELLOW))
         print()
         for issue in report.issues:
             print(issue_line(issue))
         for skipped in report.skipped:
             print(f"\nNot checked: {skipped.checks} ({skipped.scanner}). {printable(skipped.reason)}")
+        for line in report.advice:
+            print(f"\n{line}")
         for note in report.notes:
             print(f"\n{printable(note.text)}")
 

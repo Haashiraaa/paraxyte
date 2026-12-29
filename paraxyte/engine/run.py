@@ -13,6 +13,7 @@ from paraxyte.engine.merge import merge, secret_lines
 from paraxyte.engine.snippets import read_shape, read_snippet
 from paraxyte.exceptions.errors import ParaxyteError
 from paraxyte.explainers.base import Explainer
+from paraxyte.languages import count_languages
 from paraxyte.logger import report_error
 from paraxyte.probes.base import Probe
 from paraxyte.scanners.base import Scanner
@@ -21,6 +22,7 @@ from paraxyte.schemas import (
     CodeLine,
     Finding,
     Issue,
+    Language,
     Note,
     Project,
     Report,
@@ -39,7 +41,10 @@ def check(
     timeout: int,
     now: datetime,
 ) -> Report:
-    results = scan_all(project, scanners, timeout)
+    found = count_languages(project.root)
+    useful = [scanner for scanner in scanners if not scanner.languages or found.keys() & set(scanner.languages)]
+    results = scan_all(project, useful, timeout)
+    known = {language for scanner in useful for language in scanner.languages}
     return Report(
         project=project.name,
         checked_at=now,
@@ -48,6 +53,7 @@ def check(
         skipped=results.skipped,
         ran=results.ran,
         notes=results.notes,
+        languages=[Language(name, files, name in known) for name, files in found.items()],
         shapes=to_shapes(results.findings, project),
     )
 

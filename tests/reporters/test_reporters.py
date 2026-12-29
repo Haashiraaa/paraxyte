@@ -11,7 +11,7 @@ import pytest
 
 from paraxyte.reporters.browser import Browser, render
 from paraxyte.reporters.terminal import Terminal
-from paraxyte.schemas import Budget, Explanation, Issue, Note, Report, Severity, Skipped
+from paraxyte.schemas import Budget, Explanation, Issue, Language, Note, Report, Severity, Skipped
 from paraxyte.wording import verdict
 from tests.fakes import finding
 
@@ -85,6 +85,16 @@ def test_terminal_shows_what_was_skipped_and_cleans_control_codes(capsys: pytest
     shown = capsys.readouterr().out
     assert "Not checked: packages (osv). no internet" in shown
     assert "\x1b" not in shown
+
+
+def test_a_language_that_nobody_checked_is_named(capsys: pytest.CaptureFixture[str]):
+    report = replace(make(), languages=[Language("Python", 3, True), Language("Go", 1, False)], advice=["Add <one>"])
+    Terminal().show(report)
+    said, page = capsys.readouterr().out, render(report)
+    assert verdict(report) == "No serious issues found, but not everything was checked."
+    assert "Not checked for mistakes: Go (1 file)." in said and "Add <one>" in said
+    assert "Not checked for mistakes: Go (1 file)." in page and "Add &lt;one&gt;" in page
+    assert "Languages that were checked: Python." in page
 
 
 def test_notes_are_shown_and_do_not_change_the_verdict(capsys: pytest.CaptureFixture[str]):

@@ -10,6 +10,7 @@ from paraxyte.schemas import SKIPPED_FOLDERS, Category, Finding, Project, Severi
 class Opengrep(Scanner):
     name = "opengrep"
     checks = "holes and slow queries in web frameworks"
+    languages = ("Python",)
     program = "opengrep"
 
     def scan(self, project: Project, timeout: int) -> list[Finding]:

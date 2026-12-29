@@ -13,7 +13,7 @@ def verdict(report: Report) -> str:
         return f"Not ready to go live. Fix {plural(critical, 'critical issue')} first."
     if high:
         return f"Not ready to go live. Fix {plural(high, 'serious issue')} first."
-    if report.skipped:
+    if report.skipped or report.unread:
         return "No serious issues found, but not everything was checked."
     return "No serious issues found."
 
@@ -22,6 +22,18 @@ def not_run(skipped: Sequence[Skipped]) -> str:
     """Names the checks that did not run, to stand next to the verdict. Empty when all of them ran."""
     names = ", ".join(f"{skip.checks} ({skip.scanner})" for skip in skipped)
     return f"{plural(len(skipped), 'check')} did not run: {names}." if skipped else ""
+
+
+def not_read(report: Report) -> str:
+    """Names the languages that no scanner knows, to stand next to the verdict. Empty when there are none."""
+    if not report.unread:
+        return ""
+    names = listed([f"{language.name} ({plural(language.files, 'file')})" for language in report.unread])
+    return f"Not checked for mistakes: {names}."
+
+
+def listed(names: Sequence[str]) -> str:
+    return " and ".join(filter(None, [", ".join(names[:-1]), names[-1]])) if names else ""
 
 
 def limits(report: Report) -> str:

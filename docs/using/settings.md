@@ -26,6 +26,7 @@ Single lines, such as `budget`, go above the first line with brackets.
 | `config.toml` | the settings above |
 | `.env` | your GitHub connection. Keep it to yourself |
 | `sites.txt` | the sites you said are yours |
+| `plugins/` | [scanners of your own](../plug-ins.md#a-scanner-just-for-you) |
 | `reports/` | every report |
 | `tools/` | the downloaded scanners |
 | `tests/` | packages kept for trying fixes without Docker |
