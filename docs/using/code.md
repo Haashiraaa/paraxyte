@@ -28,6 +28,12 @@ Lists in `setup.py`, or made for Poetry without its lock file, can't be read.
 - Anything in the project's `.gitignore` (Ruff) or `.gitleaksignore` (Gitleaks).
 - Lines marked `# nosec`, `# noqa`, `# nosemgrep` or `gitleaks:allow`. Use these for a problem that is not one.
 
+## When it is wrong
+
+The scanners look for patterns, and don't know what your code is for. So some of what they report is no problem. Read the
+line first, start with critical and high, and mark a line that is fine as above. [Claude](claude.md) can read the code
+around it and tell you which ones matter.
+
 ## What it can't see
 
 It reads the code. It does not attack the running app, and does not test how many users it can take. Mistakes in what your
