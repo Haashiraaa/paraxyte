@@ -114,6 +114,7 @@ def test_a_scanner_that_ran_once_is_not_compared():
     found = finding(scanner="bandit")
     result = compare(State([found], [], ran), State([], [not_run], ran))
     assert (result.solved, result.works, result.skipped) == ([], False, [not_run])
+    assert "1 check did not run: bugs (bandit)." in fix_verdict(result)
 
 
 def test_lines_that_moved_are_not_new_problems():

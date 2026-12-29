@@ -31,7 +31,8 @@ critical  Text from a visitor is put straight into a database query
 | medium | Fix it soon |
 | low | Good to know |
 
-A line that starts with `Not checked:` names a check that did not run and why. The report is not complete then.
+When a check did not run, it is named right under the first line. A line at the end that starts with `Not checked:` says
+why. The report is not complete then.
 
 ## In the browser
 
