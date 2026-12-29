@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.0](https://github.com/Haashiraaa/paraxyte/compare/v0.16.0...v0.17.0) (2026-12-29)
+
+
+### Features
+
+* find secrets in the page's code and more private files ([#47](https://github.com/Haashiraaa/paraxyte/issues/47)) ([6f8121b](https://github.com/Haashiraaa/paraxyte/commit/6f8121bd5cab234eb6273cc8cc3e3032f7e3f83e))
+
 ## [0.16.0](https://github.com/Haashiraaa/paraxyte/compare/v0.15.0...v0.16.0) (2026-12-29)
 
 
