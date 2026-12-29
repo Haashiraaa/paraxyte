@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/Haashiraaa/paraxyte/compare/v0.9.0...v0.10.0) (2026-12-29)
+
+
+### Features
+
+* give the browser report its new look ([#22](https://github.com/Haashiraaa/paraxyte/issues/22)) ([a9a9d08](https://github.com/Haashiraaa/paraxyte/commit/a9a9d08a40ce9696a5240734a1ec27f48ed425d6))
+
 ## [0.9.0](https://github.com/Haashiraaa/paraxyte/compare/v0.8.0...v0.9.0) (2026-12-29)
 
 
