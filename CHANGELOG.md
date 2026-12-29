@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.2](https://github.com/Haashiraaa/paraxyte/compare/v0.14.1...v0.14.2) (2026-12-29)
+
+
+### Bug fixes
+
+* check packages with a version range, and report fewer false passwords ([#41](https://github.com/Haashiraaa/paraxyte/issues/41)) ([276c611](https://github.com/Haashiraaa/paraxyte/commit/276c6119a7aadabfd670d596ca62250d49c2998c))
+
 ## [0.14.1](https://github.com/Haashiraaa/paraxyte/compare/v0.14.0...v0.14.1) (2026-12-29)
 
 
