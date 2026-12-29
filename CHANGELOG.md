@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/Haashiraaa/paraxyte/compare/v0.8.0...v0.9.0) (2026-12-29)
+
+
+### Features
+
+* connect to GitHub through the browser ([#19](https://github.com/Haashiraaa/paraxyte/issues/19)) ([8983f79](https://github.com/Haashiraaa/paraxyte/commit/8983f792a8d6753dce60694ec9ef255296a968b6))
+
 ## [0.8.0](https://github.com/Haashiraaa/paraxyte/compare/v0.7.0...v0.8.0) (2026-12-28)
 
 
