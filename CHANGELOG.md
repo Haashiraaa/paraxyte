@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/Haashiraaa/paraxyte/compare/v0.10.0...v0.11.0) (2026-12-29)
+
+
+### Features
+
+* check a site's design and accessibility ([#25](https://github.com/Haashiraaa/paraxyte/issues/25)) ([aaef01d](https://github.com/Haashiraaa/paraxyte/commit/aaef01d3f21f6441630691686b2c2c80bd7e273e))
+
 ## [0.10.0](https://github.com/Haashiraaa/paraxyte/compare/v0.9.0...v0.10.0) (2026-12-29)
 
 
