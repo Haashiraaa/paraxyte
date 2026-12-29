@@ -15,7 +15,7 @@ def main(argv: list[str]) -> int:
     about = "Downloads a browser without a window (about 100 MB). Not needed if you have Chrome, Edge or Chromium."
     argparse.ArgumentParser(prog="paraxyte setup browser", description=about).parse_args(argv)
     if not importlib.util.find_spec("playwright"):
-        raise DownloadFailed('first run `pip install "paraxyte[design]"`, and then this command again.')
+        raise DownloadFailed('first run `pipx install --force "paraxyte[design]"`, and then this command again.')
     if subprocess.run(DOWNLOAD).returncode:
         raise DownloadFailed("the browser could not be downloaded. The reason is shown above.")
     print("Done. `paraxyte check --server` now looks at the design too.")
