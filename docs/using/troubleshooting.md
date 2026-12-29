@@ -28,8 +28,8 @@ to use the one from `pipx`.
 
 ## Design checks
 
-**No browser could be started, on Linux**: a system library is missing. Install Chromium with your package manager, such as
-`sudo pacman -S chromium`, which brings them along.
+**No browser could be started. It needs lib...**: a system library is missing, which is common on Linux and WSL. Install
+Chromium with your package manager, such as `sudo pacman -S chromium`, which brings it along.
 
 ## Trying fixes
 

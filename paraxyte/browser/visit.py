@@ -3,6 +3,7 @@
 It needs the `design` extra. The browser is the one from `paraxyte setup browser`, or one that is installed already."""
 from __future__ import annotations
 
+import re
 import shutil
 import sys
 from collections.abc import Iterator
@@ -20,6 +21,7 @@ FOLDER = Path(__file__).parent
 INSTALLED = ("chromium", "chromium-browser", "google-chrome", "google-chrome-stable")
 SETTLE = 3000               # milliseconds a page gets to finish after it has loaded
 SIZES = (ScreenSize("phone", 390, 844), ScreenSize("computer", 1280, 800))
+LIBRARY = re.compile(r"error while loading shared libraries: ([^:\s]+)")
 LEVELS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]       # what laws usually ask for
 
 
@@ -54,14 +56,32 @@ def start(playwright: Playwright, program: str) -> Iterator[Browser]:
             try:
                 browser = playwright.chromium.launch(chromium_sandbox=sealed, **choice)
             except Error as exc:
-                problem = problem or first_line(exc)
+                problem = problem or why_not(str(exc))
                 continue
             try:
                 yield browser
             finally:
                 browser.close()
             return
-    raise ScannerMissing(f"no browser could be started ({problem}). Run `paraxyte setup browser`.")
+    raise ScannerMissing(f"no browser could be started. {problem}")
+
+
+def try_start() -> None:
+    """Raises an error that says why when no browser starts."""
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as playwright, start(playwright, ""):
+        pass
+
+
+def why_not(error: str) -> str:
+    """The first line of the error never names a missing library. That is further down, in the browser's own words."""
+    if missing := LIBRARY.search(error):
+        return (
+            f"It needs {Path(missing[1]).name}, which is not on this computer. Install Chromium with your package "
+            "manager, such as `sudo pacman -S chromium` or `sudo apt install chromium`, which brings it along."
+        )
+    return f"Run `paraxyte setup browser`. The reason was: {first_line(error)}"
 
 
 def choices(program: str) -> list[dict[str, Any]]:
@@ -105,5 +125,5 @@ def accessibility(page: Page) -> list[dict[str, Any]]:
     return page.evaluate(run, LEVELS)
 
 
-def first_line(error: Exception) -> str:
+def first_line(error: Exception | str) -> str:
     return (str(error).strip() or type(error).__name__).splitlines()[0][:200]

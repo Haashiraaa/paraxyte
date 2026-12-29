@@ -6,7 +6,7 @@ import importlib.util
 import subprocess
 import sys
 
-from paraxyte.browser.visit import install_command
+from paraxyte.browser.visit import install_command, try_start
 from paraxyte.exceptions.errors import DownloadFailed
 
 DOWNLOAD = [sys.executable, "-m", "playwright", "install", "--only-shell", "chromium"]
@@ -19,5 +19,6 @@ def main(argv: list[str]) -> int:
         raise DownloadFailed(f"first run `{install_command()}`, and then this command again.")
     if subprocess.run(DOWNLOAD).returncode:
         raise DownloadFailed("the browser could not be downloaded. The reason is shown above.")
+    try_start()
     print("Done. `paraxyte check --server` now looks at the design too.")
     return 0
