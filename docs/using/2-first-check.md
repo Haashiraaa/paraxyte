@@ -1,0 +1,60 @@
+# Step 2: First check
+
+At the end of this page you have a report about your project, and you know how to read it.
+
+## Run it
+
+```bash
+paraxyte check ../shop
+```
+
+Name the folder of your project, or go there and run `paraxyte check`. Nothing in the project is changed, and its code
+is not run.
+
+## In the terminal
+
+First the verdict, then every problem, the most serious first:
+
+```
+Not ready to go live. Fix 11 critical issues first.
+
+critical  The key that protects logins is written in the code
+          shop.py, line 15
+critical  Text from a visitor is put straight into a database query
+          shop.py, line 22
+```
+
+| Level | Means |
+|---|---|
+| critical | Fix this before anyone can reach the app |
+| high | Serious. Fix it before you go live |
+| medium | Fix it soon |
+| low | Good to know |
+
+A line that starts with `Not checked:` names a check that did not run and why. The report is not complete then.
+
+## In the browser
+
+The full report opens by itself. Pick a dot, a line or a title to see what the problem is, the line of code, and how to
+fix it. The page runs no scripts and works offline.
+
+![The report](../images/report.png)
+
+Reports are kept in `~/.paraxyte/reports`, outside your project, so they are never committed by accident.
+
+## Say what you can spend
+
+You see free fixes unless you say otherwise:
+
+```bash
+paraxyte check ../shop --budget some
+```
+
+`some` and `flexible` also show stronger fixes that cost money. For now both show the same ones. They only make a
+difference in what Claude suggests, when you [ask it](claude.md).
+
+## Good to know
+
+- `--no-open` saves the report without opening the browser.
+- The advice is ready-written and not tested on your code. To have a fix tried first, see [Trying fixes](fixes.md).
+- A clean report is not proof that your app is safe. See [what it can't see](code.md#what-it-cant-see).

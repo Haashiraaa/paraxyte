@@ -15,14 +15,14 @@ Each stage gives something that works, and has one test to pass before the next 
 browser sign-in for private repositories, and a connector for Claude.
 
 **Stage 3:** `try_fix`, which Claude uses to try a fix on a copy. It scans before and after, and runs the project's own
-tests, in Docker or on the computer itself. Which fixes are suggested follows the budget you choose.
+tests, in Docker or [without it](using/fixes.md). Which fixes are suggested follows the budget you choose.
 
 **Stage 4:** `paraxyte check --server` for encryption, headers, exposed files, design and accessibility, and the
-[install guide](install.md).
+[guide](using/README.md).
 
 ## Not tried enough yet
 
-- `try_fix` on many real projects
+- `try_fix` on many real projects. So far it was tried on five, two of them real
 - the connector in the Claude desktop app on Windows
 - anything on macOS
 - `check --server` on many real sites
