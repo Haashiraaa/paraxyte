@@ -1,6 +1,7 @@
 """Bandit: security holes in Python code."""
 from __future__ import annotations
 
+import re
 import sys
 from typing import Any
 
@@ -20,6 +21,15 @@ TOPICS = {
     "B501": "no-tls-check", "B113": "no-timeout",
 }
 
+# Bandit goes by the name a text is given to, such as `token_url`, and not by the text. These are never secrets:
+NOT_A_SECRET = re.compile(
+    r"|True|False|None"            # an empty text or a switch
+    r"|(?i:bearer|basic)"          # a kind of token
+    r"|(?=(.*_)?(PASS(WORD|WD)?|PWD|TOKEN|SECRET|KEY)(_|$))[A-Z][A-Z0-9]*(_[A-Z0-9]+)+"   # a name: SMTP_PASSWORD
+    r"|(https?:/)?/[\w./:{}-]*"    # an address or a path
+)
+QUOTED = re.compile(r"'(.*)'", re.DOTALL)
+
 
 class Bandit(Scanner):
     name = "bandit"
@@ -32,7 +42,7 @@ class Bandit(Scanner):
             "--exit-zero", "--ini", str(RULES / "bandit.ini"), "-s", NOT_HELPFUL, "-x", skipped,
         ]
         rows = run_json(command, project.root, timeout)["results"]
-        return [self._finding(row, project) for row in rows]
+        return [self._finding(row, project) for row in rows if not is_harmless(row)]
 
     def _finding(self, row: dict[str, Any], project: Project) -> Finding:
         topic = TOPICS.get(row["test_id"], "security-other")
@@ -50,3 +60,10 @@ class Bandit(Scanner):
             line=row["line_number"],
             secret=secret,
         )
+
+
+def is_harmless(row: dict[str, Any]) -> bool:
+    if TOPICS.get(row["test_id"]) != "secret-in-code":
+        return False
+    quoted = QUOTED.search(row["issue_text"])
+    return bool(quoted and NOT_A_SECRET.fullmatch(quoted[1]))

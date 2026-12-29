@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 
 from paraxyte.exceptions.errors import ScanFailed
+from paraxyte.scanners import newest as newest_versions
 from paraxyte.scanners import osv
 from paraxyte.scanners.base import Scanner
 from paraxyte.scanners.listed import listed_packages
@@ -55,6 +56,7 @@ def scan(root: Path, monkeypatch: pytest.MonkeyPatch, first: list[Any], newest: 
 
     monkeypatch.setattr(Scanner, "find_program", lambda _: "program")
     monkeypatch.setattr(osv, "run_json", run)
+    monkeypatch.setattr(newest_versions, "versions_of", lambda _: [])       # as without internet
     return osv.Osv().scan(Project("shop", root), 9)
 
 
@@ -84,6 +86,12 @@ def test_a_package_without_a_version_is_named(tmp_path: Path, monkeypatch: pytes
 
 def test_the_newest_version_is_looked_up_when_none_is_given(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     assert scan(tmp_path, monkeypatch, [row("flask", "")], [row("flask", "3.1.3")]) == []
+
+
+def test_a_package_that_is_missing_from_the_answer_is_named(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    (tmp_path / "pyproject.toml").write_text('[project]\ndependencies = ["flask", "mine @ https://a.example/mine.whl"]\n')
+    found = scan(tmp_path, monkeypatch, [], [row("flask", "3.1.3")])
+    assert [f.title for f in found] == ["Not checked for known security holes: mine"]
 
 
 @pytest.mark.parametrize(("line", "expected"), [

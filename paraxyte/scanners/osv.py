@@ -9,9 +9,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 
+from packaging.utils import canonicalize_name
+
 from paraxyte.exceptions.errors import ScanFailed
 from paraxyte.scanners.base import Scanner, relative, run_json
 from paraxyte.scanners.listed import listed_packages
+from paraxyte.scanners.newest import as_written, in_turns, parse, pin_all
 from paraxyte.schemas import Category, Finding, Project, Severity
 
 # when nothing can be looked up, that must not look like a clean result
@@ -27,7 +30,7 @@ class Osv(Scanner):
 
     def scan(self, project: Project, timeout: int) -> list[Finding]:
         rows = self._look_up(["-r", str(project.root)], project.root, timeout)
-        unclear = without_version(rows)
+        unclear = {file: as_written(project.root / file, names) for file, names in without_version(rows).items()}
         listed = None if has_python(rows) else listed_packages(project.root)
         if listed:
             unclear["pyproject.toml"] = listed
@@ -38,13 +41,12 @@ class Osv(Scanner):
             findings += self._check_newest(file, names, timeout)
         return findings
 
-    def _check_newest(self, file: str, names: list[str], timeout: int) -> list[Finding]:
-        try:
-            rows = self._newest(file, names, timeout)
-            unknown = without_version(rows).get(file, [])
-        except ScanFailed:
-            rows, unknown = [], names
-        findings = [self._finding(row, file) for _, row in rows if row.get("vulnerabilities")]
+    def _check_newest(self, file: str, lines: list[str], timeout: int) -> list[Finding]:
+        """Looks up the newest versions that fit, which is what installing the project now would get."""
+        rows = [row for turn in in_turns(pin_all(lines)) for row in self._look_up_list(turn, timeout)]
+        known = {canonicalize_name(row["package"]["name"]) for row in rows if row["package"].get("version")}
+        unknown = [name for name in map(name_in, lines) if canonicalize_name(name) not in known]
+        findings = [self._finding(row, file) for row in once(rows) if row.get("vulnerabilities")]
         return [*findings, self._unknown(file, unknown)] if unknown else findings
 
     def _unknown(self, file: str, names: list[str]) -> Finding:
@@ -59,12 +61,17 @@ class Osv(Scanner):
             file=file,
         )
 
-    def _newest(self, file: str, names: list[str], timeout: int) -> list[Row]:
-        """Looks up the newest versions that fit, which is what installing the project now would get."""
+    def _look_up_list(self, lines: list[str], timeout: int) -> list[dict[str, Any]]:
+        """With the packages that these bring along, unless their versions do not go together."""
         with TemporaryDirectory(prefix="paraxyte-") as folder:
             path = Path(folder) / "requirements.txt"
-            path.write_text("\n".join(map(any_version, names)), encoding="utf-8")
-            return [(file, row) for _, row in self._look_up(["-L", str(path)], Path(folder), timeout)]
+            path.write_text("\n".join(map(any_version, lines)), encoding="utf-8")
+            for options in ([], ["--no-resolve"]):
+                try:
+                    return [row for _, row in self._look_up([*options, "-L", str(path)], Path(folder), timeout)]
+                except ScanFailed:
+                    continue
+        return []
 
     def _look_up(self, where: list[str], root: Path, timeout: int) -> list[Row]:
         options = ["--all-packages", "--allow-no-lockfiles", "--format", "json"]
@@ -103,6 +110,16 @@ def without_version(rows: list[Row]) -> dict[str, list[str]]:
         if package.get("ecosystem") == "PyPI" and not package.get("version"):
             names[file].append(package["name"])
     return names
+
+
+def name_in(line: str) -> str:
+    found = parse(line)
+    return found.name if found else line
+
+
+def once(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The same version can come up in more than one turn."""
+    return list({(row["package"]["name"], row["package"]["version"]): row for row in rows}.values())
 
 
 def any_version(line: str) -> str:

@@ -22,6 +22,30 @@ def test_bandit_never_repeats_a_password(practice: Project):
     assert "hunter2" not in repr(found)
 
 
+NO_SECRETS = """
+PASSWORD = "SMTP_PASSWORD"
+token_url = "/oauth/token"
+token_uri = "https://example.com/oauth/token"
+password = ""
+rules = {"validate_token_resource": True}
+answer = {"token_type": "bearer"}
+"""
+SECRETS = """
+password = "hunter2"
+db_password = "Summer_2026!"
+token = "TRUE-9f8a7b6c5d"
+admin_password = "MONKEY_HORSE"
+smtp_pass = "http://me:pw@mail.example.com"
+"""
+
+
+def test_only_texts_that_can_be_a_secret_are_reported(practice: Project):
+    write(practice, "names.py", NO_SECRETS)
+    write(practice, "keys.py", SECRETS)
+    found = [(f.file, f.line) for f in Bandit().scan(practice, 60) if f.file in ("names.py", "keys.py")]
+    assert found == [("keys.py", line) for line in (2, 3, 4, 5, 6)]
+
+
 @pytest.mark.parametrize("scanner", [Bandit(), Ruff()])
 def test_a_project_cannot_switch_checks_off(scanner: Bandit | Ruff, practice: Project):
     before = scanner.scan(practice, 60)
