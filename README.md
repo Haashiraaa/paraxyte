@@ -6,10 +6,10 @@
 [![CI](https://github.com/Haashiraaa/paraxyte/actions/workflows/ci.yml/badge.svg)](https://github.com/Haashiraaa/paraxyte/actions/workflows/ci.yml)
 [![License](https://img.shields.io/pypi/l/paraxyte.svg)](https://github.com/Haashiraaa/paraxyte/blob/main/LICENSE)
 
-**You are about to put your app online. Find the holes before someone else does.**
+**You are about to put your work out there. Find the holes before someone else does.**
 
-Paraxyte checks a Python web project before it goes live, and the site once it runs. It explains each problem in plain
-words and says how to fix it, for free if that is your budget.
+Paraxyte checks your code, the packages it uses and your running site. It explains each problem in plain words and says how
+to fix it, for free if that is your budget.
 
 ## What you get
 
@@ -47,6 +47,17 @@ It works: the problem is gone, nothing new was found, and the project's tests pa
 ```
 
 **Your GitHub projects** (optional). Pick a repository from a list and check it without downloading it yourself.
+
+## What it can check
+
+| | Python | Other languages |
+|---|---|---|
+| Passwords and keys left in files | Yes | Yes |
+| Packages with known holes | Yes | Yes, from a lock file such as `package-lock.json` |
+| Security holes, bugs and slow code | Yes, and it knows Flask, Django and FastAPI best | Not yet |
+| A running site | Yes | Yes, whatever it is built with |
+
+Every check is a [plug-in](https://github.com/Haashiraaa/paraxyte/blob/main/docs/plug-ins.md), so a new language is one more scanner. Want yours in? Add it.
 
 ## Why Paraxyte
 

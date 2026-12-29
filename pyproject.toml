@@ -5,13 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "paraxyte"
 version = "0.17.1"
-description = "Checks a Python web project before it goes live: security holes, bugs and slow code, with fixes."
+description = "Checks code and running websites for security holes, bugs and bad design, and explains how to fix them."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "Haashiraaa" }]
-keywords = ["security", "scanner", "django", "flask", "fastapi", "accessibility", "mcp"]
+keywords = ["security", "scanner", "code-quality", "secrets", "plugins", "python", "django", "flask", "fastapi", "accessibility", "mcp"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Environment :: Console",

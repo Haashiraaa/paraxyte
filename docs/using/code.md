@@ -14,6 +14,12 @@ paraxyte check ../shop
 
 When a scanner is missing or fails, the others still run, and the report says what was not checked.
 
+## Other languages
+
+Gitleaks reads every file, and OSV-Scanner also reads lock files such as `package-lock.json`. The other three only know
+Python for now. **So a clean report on a project in another language says nothing about mistakes in its code.** A new language
+is one more [plug-in](../plug-ins.md).
+
 ## Packages
 
 They are read from `requirements.txt`, a lock file, or the `[project]` table of `pyproject.toml`. When a list only

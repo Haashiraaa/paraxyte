@@ -32,7 +32,8 @@ Then, if you want them:
 ## What you need
 
 - **Python 3.11 or newer**: `python3 --version`.
-- **A Python project.** It knows Flask, Django and FastAPI best.
+- **A project or a site to check.** It knows Python best, above all Flask, Django and FastAPI. In other languages it finds
+  [less](code.md#other-languages).
 - About 350 MB of disk: 110 for Paraxyte, the rest for the scanners.
 
 Docker is not needed. Neither is an account anywhere.
@@ -42,7 +43,7 @@ Docker is not needed. Neither is an account anywhere.
 ```
 your project ──> five scanners ──────────┐
                                          ├──> one report ──> terminal and browser
-your site ─────> four looks from outside ┘         │
+your site ─────> five looks from outside ┘         │
                                                    └──> Claude (optional) ──> a fix ──> tried on a copy
 ```
 
