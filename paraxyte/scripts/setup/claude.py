@@ -6,7 +6,8 @@ import shlex
 import subprocess
 import sys
 
-from paraxyte.connector.desktop import COMMAND, app_folders, connect
+from paraxyte.connector.desktop import COMMAND, connect_all
+from paraxyte.connector.wsl import distro
 
 CODE = ["claude", "mcp", "add", "--transport", "stdio", "--scope", "user", "paraxyte", "--", *COMMAND]
 
@@ -14,13 +15,14 @@ CODE = ["claude", "mcp", "add", "--transport", "stdio", "--scope", "user", "para
 def main(argv: list[str]) -> int:
     about = "Connects Paraxyte to the Claude desktop app, and shows how to connect Claude Code."
     argparse.ArgumentParser(prog="paraxyte setup claude", description=about).parse_args(argv)
-    saved = [connect(folder) for folder in app_folders()]
+    saved = connect_all()
     for path in saved:
         print(f"Added to the Claude desktop app, in {path}")
     if saved:
         print("Quit Claude completely and open it again. Then ask it to check a project with Paraxyte.")
     else:
-        print("The Claude desktop app was not found on this computer.")
+        where = "in WSL or on Windows" if distro() else "on this computer"
+        print(f"The Claude desktop app was not found {where}. If you have it, open it once and run this again.")
     print(f"\nTo use it in Claude Code, run:\n{as_typed(CODE)}")
     return 0
 

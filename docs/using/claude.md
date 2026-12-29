@@ -7,9 +7,11 @@ can help you fix it, on your own Claude plan.
 
 | You use | What to do |
 |---|---|
-| the Claude desktop app | run `paraxyte setup claude`, then start the app again |
+| the Claude desktop app | run `paraxyte setup claude`, then quit the app completely and open it again |
 | Claude in the terminal | [Claude Code](#claude-code) |
 | Claude in the browser | [Claude Code, from the browser](#from-the-browser) |
+
+In WSL, run it there: it also finds the app on Windows. Give Claude the Linux path of a project, such as `/home/you/shop`.
 
 Then ask something like:
 

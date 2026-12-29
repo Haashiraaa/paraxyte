@@ -31,6 +31,12 @@ to use the one from `pipx`.
 **No browser could be started. It needs lib...**: a system library is missing, which is common on Linux and WSL. Install
 Chromium with your package manager, such as `sudo pacman -S chromium`, which brings it along.
 
+## Claude
+
+**The Claude desktop app was not found**: open the app once, so that it makes its settings folder, and run
+`paraxyte setup claude` again. In WSL this needs Paraxyte 0.19 or newer, and Windows programs must be allowed to start
+from WSL, which is the default.
+
 ## Trying fixes
 
 **Docker is missing or not running**: you can do without it: `paraxyte setup sandbox computer`. Read
