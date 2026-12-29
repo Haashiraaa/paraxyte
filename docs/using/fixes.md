@@ -42,7 +42,7 @@ still open your files, so **only do this with projects you trust**.
 
 ## What it needs
 
-Measured without Docker, on Linux with 4 processor cores. A slower computer takes longer.
+Measured without Docker, on Linux with 4 processor cores, except the last line. The first time includes the download.
 
 | Project | First time | After that | Memory | Disk |
 |---|---|---|---|---|
@@ -51,6 +51,7 @@ Measured without Docker, on Linux with 4 processor cores. A slower computer take
 | a small Django app | 8 s | 5 s | 0.5 GB | 62 MB |
 | haashi, 239 tests | 22 s | 13 s | 0.7 GB | 115 MB |
 | miharu, 290 tests | 55 s | 50 s | not measured | 145 MB |
+| miharu, on a Windows PC with Arch in WSL | 161 s | 88 s | not measured | 192 MB |
 
 Most of the memory goes to the scanners, not to the tests. The scanners take another 236 MB of disk, once.
 
@@ -69,4 +70,4 @@ Most of the memory goes to the scanners, not to the tests. The scanners take ano
 - Tests that hang are stopped after `scan_timeout`: 300 seconds for each copy, unless you change it.
 - If you close Paraxyte halfway, the tests go on until they end by themselves, and folders named
   `paraxyte-...` stay in the temporary folder. You can delete them.
-- It was tried on Linux. Windows and macOS were not tried by hand.
+- It was tried on Linux, and on Arch Linux in WSL. Windows itself and macOS were not tried by hand.
