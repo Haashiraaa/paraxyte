@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/Haashiraaa/paraxyte/compare/v0.15.0...v0.16.0) (2026-12-29)
+
+
+### Features
+
+* the report shows your files in 3D, on one screen ([#45](https://github.com/Haashiraaa/paraxyte/issues/45)) ([c82fc92](https://github.com/Haashiraaa/paraxyte/commit/c82fc92f86a8b698602bf6ba93c149719e589ddb))
+
 ## [0.15.0](https://github.com/Haashiraaa/paraxyte/compare/v0.14.2...v0.15.0) (2026-12-29)
 
 
