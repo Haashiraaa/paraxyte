@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.2](https://github.com/Haashiraaa/paraxyte/compare/v0.12.1...v0.12.2) (2026-12-29)
+
+
+### Documentation
+
+* shorter README and one page for each thing to do ([#31](https://github.com/Haashiraaa/paraxyte/issues/31)) ([259f028](https://github.com/Haashiraaa/paraxyte/commit/259f028bbfe4fa128c7c9c1c1fd6e7eba5bf41a0))
+
 ## [0.12.1](https://github.com/Haashiraaa/paraxyte/compare/v0.12.0...v0.12.1) (2026-12-29)
 
 
