@@ -30,7 +30,7 @@
 <main>
   <h1>{{ verdict }}</h1>
   <p class="quiet">{{ report.project }}, checked {{ report.checked_at.strftime("%d %B %Y at %H:%M") }}</p>
-  {% if report.skipped and "did not run" not in verdict %}<p><a href="#skipped">{{ plural(report.skipped | length, "check") }} did not run</a></p>{% endif %}
+  {% if not_run %}<p><a href="#skipped">{{ not_run }}</a></p>{% endif %}
 
   {% for issue in report.issues %}<i class="target" id="issue-{{ loop.index }}"></i>{% endfor %}
   <div class="stage">

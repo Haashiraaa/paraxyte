@@ -1,81 +1,72 @@
-# Trying fixes, with or without Docker
+# Trying fixes
 
-Claude can try a fix with Paraxyte before you use it. Paraxyte makes two copies of your project, changes one, scans
-both, and runs your project's own tests on both. Your project itself is not changed.
-
-Scanning never needs Docker. Only the tests do, and you can turn that off.
+Claude can try a fix with Paraxyte before you use it. Paraxyte copies your project twice, changes one
+copy, then scans both and runs your project's own tests on both. Your project itself is not changed.
 
 ## Without Docker
 
+You need Claude [connected](claude.md). Then choose where the tests run:
+
 ```bash
-paraxyte setup sandbox computer     # run tests on this computer
-paraxyte setup sandbox              # says which way is used now
-paraxyte setup sandbox docker       # go back to Docker
+paraxyte setup sandbox computer     # on this computer, no Docker needed
+paraxyte setup sandbox docker       # in Docker, the default
+paraxyte setup sandbox              # says which one is used now
 ```
 
-Connect Claude once with `paraxyte setup claude`, then ask: "Fix this in my shop project and test it with Paraxyte."
+Ask Claude: "Fix this in my shop project, and test it with Paraxyte."
 
-**It is not sealed.** The tests can read your files and use the internet, like anything else you run. They do not get
-the keys set in your terminal, your home folder's settings, or the project's `.env`. Only use it for projects you trust.
+## What is different without Docker
 
-| | On this computer | Docker |
+| | On this computer | In Docker |
 |---|---|---|
-| Internet during the tests | Yes | No |
-| Your own files | Can be reached | Cannot be reached |
-| Python version | The one Paraxyte runs on | 3.12, or the image you choose |
-| Limit on memory | None | 2 GB |
+| The tests can reach your files | yes | no |
+| The tests can use the internet | yes | no |
+| Python version | the one Paraxyte runs on | 3.12, or the one you choose |
+| Limit on memory | none | 2 GB |
+
+On this computer, the tests don't get the keys set in your terminal or the project's `.env`. But they can
+still open your files, so **only do this with projects you trust**.
 
 ## What the answer means
 
 | Answer | What happened |
 |---|---|
-| It works | The problem is gone, nothing new was found, and the tests pass |
-| This change breaks something | The tests passed before the change and fail after it |
-| They already failed before this change | The tests fail on both copies, so they say nothing about the fix |
-| No tests ran | There are none, or the packages could not be installed. The app may be broken |
-| Causes a new problem | A scanner found something that was not there before, even something small |
-| Does not solve any problem | The scanners found the same problems before and after |
+| It works | the problem is gone, nothing new was found, and the tests pass |
+| This change breaks something | the tests passed before it, and fail after it |
+| They already failed before this change | the tests say nothing about this fix |
+| No tests ran | there are none, or the project's packages could not be installed |
+| Causes a new problem | a scanner found something that was not there before, however small |
+| Does not solve any problem | the scanners still find the same problems |
 
-A fix is only as well tested as your project is. If no test uses the changed code, "it works" cannot see that it broke.
+"It works" is only as good as your tests. If none of them uses the changed code, nobody checked it.
 
 ## What it needs
 
-Measured on 29 December 2026, on Linux with 4 processor cores and Python 3.13. A slower computer takes longer.
+Measured without Docker, on Linux with 4 processor cores. A slower computer takes longer.
 
-| Project | First time | After that | Most memory | Packages kept |
+| Project | First time | After that | Memory | Disk |
 |---|---|---|---|---|
-| Small Flask app, 2 tests | 9 s | 4 s | 0.5 GB | 24 MB |
-| Small FastAPI app, 1 test | 12 s | 7 s | 0.5 GB | 34 MB |
-| Small Django app, 1 test | 8 s | 5 s | 0.5 GB | 62 MB |
+| a small Flask app | 9 s | 4 s | 0.5 GB | 24 MB |
+| a small FastAPI app | 12 s | 7 s | 0.5 GB | 34 MB |
+| a small Django app | 8 s | 5 s | 0.5 GB | 62 MB |
 | haashi, 239 tests | 22 s | 13 s | 0.7 GB | 115 MB |
-| Miharu, 290 tests | about 55 s | about 50 s | not measured | 145 MB |
+| miharu, 290 tests | 55 s | 50 s | not measured | 145 MB |
 
-Most of the memory is for the scanners. The tests alone took 0.05 to 0.13 GB in the three that were measured. The
-scanners themselves take 236 MB of disk, once.
-
-The first time, packages are downloaded to `~/.paraxyte/tests`. After that they are used again, also without internet. Each
-different list of packages gets its own folder, and old ones are not removed. You can delete `~/.paraxyte/tests` whenever no
-fix is being tried. It is made again when needed.
-
-## What was tested
-
-With the real scanners and real packages. A script called the connector the way Claude does, and for Miharu it called
-Paraxyte directly. Claude itself was not part of it.
-
-- Good fixes were said to work, and fixes that broke the app were not, in all five projects above.
-- The project was the same before and after, and the temporary copies were gone.
-- Tests that hang are stopped at `scan_timeout` (300 seconds, for each copy).
-- Programs that a test starts and forgets are stopped too. Not on Windows, unless the time was up.
-- Without internet it works when the packages were already downloaded. Otherwise the answer says that no tests ran.
-
-This was on Linux. Windows and macOS were not tried by hand.
+Most of the memory goes to the scanners, not to the tests. The scanners take another 236 MB of disk, once.
 
 ## What does not work yet
 
-- **Packages listed in other places.** Poetry's own table, `setup.py` and a list that points to another one (`-r base.txt`) are
-  not read. The tests then fail on both copies with `No module named ...`.
-- **Old packages on a new Python.** `flask==0.12`, for example, installs on Python 3.13 but cannot start.
-- **Projects that must be installed themselves**, such as ones that ask for their own version number.
-- **Tests that need a database server or a setting from `.env`.**
-- **Stopping halfway.** If Paraxyte is closed or killed while tests run, those tests go on until they end by themselves, and
-  folders named `paraxyte-...` stay in the temporary folder. You can delete them.
+- Packages from Poetry's own table, `setup.py`, or a list inside another list (`-r base.txt`). The tests
+  then fail on both copies with `No module named ...`.
+- Tests that need a database server, or a value from `.env`.
+- Projects that must be installed themselves, such as ones that ask for their own version number.
+- Very old packages on a new Python. `flask==0.12` installs on Python 3.13, but does not start.
+
+## Good to know
+
+- Packages are downloaded once, to `~/.paraxyte/tests`, and then also work without internet. Old ones are not
+  removed. You can delete the folder when no fix is being tried.
+- Tests that hang are stopped after `scan_timeout`: 300 seconds for each copy, unless you change it.
+- If you close Paraxyte halfway, the tests go on until they end by themselves, and folders named
+  `paraxyte-...` stay in the temporary folder. You can delete them.
+- It was tried on Linux. Windows and macOS were not tried by hand.

@@ -66,6 +66,15 @@ def test_verdict(report: Report, words: str):
     assert words in render(report)
 
 
+def test_checks_that_did_not_run_are_named_at_the_top(capsys: pytest.CaptureFixture[str]):
+    report, named = make(skipped=True, severity=Severity.HIGH), "1 check did not run: packages (osv)."
+    Terminal().show(report)
+    shown = capsys.readouterr().out
+    for text in (shown, render(report)):
+        assert text.index(named) < text.rindex("app.py")
+    assert "did not run" not in render(make(severity=Severity.HIGH))
+
+
 def test_terminal_shows_what_was_skipped_and_cleans_control_codes(capsys: pytest.CaptureFixture[str]):
     Terminal().show(make(skipped=True, file="\x1b[2Jevil.py"))
     shown = capsys.readouterr().out

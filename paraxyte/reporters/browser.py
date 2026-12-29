@@ -14,7 +14,7 @@ from paraxyte.config.settings import home
 from paraxyte.reporters import radar
 from paraxyte.reporters.base import Reporter
 from paraxyte.schemas import Budget, Category, Report, Severity
-from paraxyte.wording import limits, plural, verdict, where
+from paraxyte.wording import limits, not_run, plural, verdict, where
 
 FONTS = Path(__file__).parent / "fonts"
 
@@ -64,6 +64,7 @@ def render(report: Report) -> str:
         limits=limits,
         where=where,
         plural=plural,
+        not_run=not_run(report.skipped),
         severities=list(Severity),
         categories=[c for c in Category if any(i.finding.category is c for i in report.issues)],
         show_paid=report.budget is not Budget.FREE,

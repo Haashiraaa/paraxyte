@@ -1,7 +1,9 @@
 """Sentences that every reporter uses, so they all say the same thing."""
 from __future__ import annotations
 
-from paraxyte.schemas import Finding, FixResult, Report, Severity
+from collections.abc import Sequence
+
+from paraxyte.schemas import Finding, FixResult, Report, Severity, Skipped
 
 
 def verdict(report: Report) -> str:
@@ -14,6 +16,12 @@ def verdict(report: Report) -> str:
     if report.skipped:
         return f"No serious issues found, but {plural(len(report.skipped), 'check')} did not run."
     return "No serious issues found."
+
+
+def not_run(skipped: Sequence[Skipped]) -> str:
+    """Names the checks that did not run, to stand next to the verdict. Empty when all of them ran."""
+    names = ", ".join(f"{skip.checks} ({skip.scanner})" for skip in skipped)
+    return f"{plural(len(skipped), 'check')} did not run: {names}." if skipped else ""
 
 
 def limits(report: Report) -> str:
@@ -38,6 +46,11 @@ def where(finding: Finding) -> str:
 
 
 def fix_verdict(result: FixResult) -> str:
+    """A check that did not run could have found a new problem, so it is named right here."""
+    return f"{outcome(result)} {not_run(result.skipped)}".rstrip()
+
+
+def outcome(result: FixResult) -> str:
     """Only says "works" when the project's own tests passed too."""
     if not result.solved:
         return "This does not solve any problem that was found."
