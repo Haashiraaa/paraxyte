@@ -7,7 +7,7 @@ can help you fix it, on your own Claude plan.
 
 | You use | What to do |
 |---|---|
-| the Claude desktop app | run `paraxyte setup claude`, then quit the app completely and open it again |
+| the Claude desktop app | quit the app completely, run `paraxyte setup claude`, then open the app |
 | Claude in the terminal | [Claude Code](#claude-code) |
 | Claude in the browser | [Claude Code, from the browser](#from-the-browser) |
 

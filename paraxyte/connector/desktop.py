@@ -8,7 +8,7 @@ from pathlib import Path
 from haashi.utility import FileHandler
 from haashi.utility.exceptions import UtilityError
 
-from paraxyte.connector.wsl import distro, from_windows, windows_folder
+from paraxyte.connector.wsl import distro, from_windows, runs_on_windows, windows_folder
 from paraxyte.exceptions.errors import SettingsError
 
 FILE = "claude_desktop_config.json"
@@ -20,6 +20,11 @@ def connect_all() -> list[Path]:
     """Adds Paraxyte to every copy of the app's settings, also those of Windows when we run in WSL."""
     ours = [connect(folder, COMMAND) for folder in app_folders()]
     return ours + [connect(folder, from_windows(COMMAND)) for folder in windows_app_folders()]
+
+
+def is_open() -> bool:
+    """While the app is open it can write its old settings back over ours. Only known on Windows and in WSL."""
+    return (sys.platform == "win32" or bool(distro())) and runs_on_windows("claude.exe")
 
 
 def app_folders() -> list[Path]:

@@ -37,6 +37,10 @@ Chromium with your package manager, such as `sudo pacman -S chromium`, which bri
 `paraxyte setup claude` again. In WSL this needs Paraxyte 0.19 or newer, and Windows programs must be allowed to start
 from WSL, which is the default.
 
+**The app does not list `paraxyte`** under Settings, Desktop app, Local MCP servers: the app was still running and wrote its
+old settings back. Closing the window is not enough. Quit it with its icon near the clock, run `paraxyte setup claude`
+again, and only then open it.
+
 ## Trying fixes
 
 **Docker is missing or not running**: you can do without it: `paraxyte setup sandbox computer`. Read

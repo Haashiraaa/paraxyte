@@ -62,7 +62,7 @@ def test_in_wsl_the_app_of_windows_is_found(tmp_path: Path, monkeypatch, capsys)
     programs.mkdir()
     cmd = 'case "$3" in *LOCAL*) d=Local;; *) d=Roaming;; esac; printf \'C:\\\\José B\\\\%s\\r\\n\' $d | iconv -t UTF-16LE'
     wslpath = f"echo '{tmp_path}/c'$(printf '%s' \"$2\" | cut -c3- | tr '\\\\' /)"
-    for name, body in {"cmd.exe": cmd, "wslpath": wslpath}.items():
+    for name, body in {"cmd.exe": cmd, "wslpath": wslpath, "tasklist.exe": f"cat '{tmp_path}/open'"}.items():
         (programs / name).write_text(f"#!/bin/sh\n{body}\n", encoding="utf-8")
         (programs / name).chmod(0o755)
     monkeypatch.setenv("PATH", f"{programs}:/usr/bin:/bin")
@@ -74,6 +74,10 @@ def test_in_wsl_the_app_of_windows_is_found(tmp_path: Path, monkeypatch, capsys)
     for folder in folders:
         folder.mkdir(parents=True)
     claude.main([])
+    assert "Quit Claude completely" in capsys.readouterr().out
+    (tmp_path / "open").write_text("Claude.exe    4312 Console    1    210,000 K")
+    claude.main([])
+    assert "still open and can undo this" in capsys.readouterr().out
     for folder in folders:
         entry = json.loads((folder / desktop.FILE).read_text())["mcpServers"]["paraxyte"]
         assert entry["command"] == "wsl.exe"
@@ -82,5 +86,6 @@ def test_in_wsl_the_app_of_windows_is_found(tmp_path: Path, monkeypatch, capsys)
 
 def test_wsl_without_windows_programs(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("PATH", "")
-    monkeypatch.setattr(wsl, "CMD", "/does/not/exist")
+    monkeypatch.setattr(wsl, "SYSTEM", "/does/not/exist")
     assert wsl.windows_folder("APPDATA") is None
+    assert not wsl.runs_on_windows("claude.exe")
