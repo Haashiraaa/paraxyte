@@ -27,7 +27,7 @@ tests, in Docker or [without it](using/fixes.md). Which fixes are suggested foll
 - the connector in the Claude desktop app on Windows
 - anything on macOS
 - `check --server` on many real sites
-- `check --vps` on real servers. So far it was tried on one test server
+- `check --vps` on real servers. So far it was tried on a test server and one real one
 
 If you use one of these, [tell us how it went](https://github.com/Haashiraaa/paraxyte/issues).
 
