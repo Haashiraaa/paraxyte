@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.0](https://github.com/Haashiraaa/paraxyte/compare/v0.19.1...v0.20.0) (2026-12-30)
+
+
+### Features
+
+* find old server software with known security holes ([#60](https://github.com/Haashiraaa/paraxyte/issues/60)) ([d4b8c1e](https://github.com/Haashiraaa/paraxyte/commit/d4b8c1e7b89af1e05bd97f035d396fb9c5fcab04))
+
 ## [0.19.1](https://github.com/Haashiraaa/paraxyte/compare/v0.19.0...v0.19.1) (2026-12-30)
 
 
