@@ -26,7 +26,7 @@ class Accounts(Inspector):
             yield self.finding(f"second-root:{name}", title, Severity.HIGH, "/etc/passwd")
 
     def _free(self, machine: Machine) -> Iterator[Finding]:
-        names = {found[1] for row in machine.lines("free-sudo") if (found := FREE.match(row))}
+        names = {found[1] for row in machine.lines("free-sudo") if (found := FREE.match(row))} - {"root"}
         if names:
             title = f"{listed(sorted(names))} can become root without a password"
             yield self.finding("free-sudo", title, Severity.LOW, "sudo settings")

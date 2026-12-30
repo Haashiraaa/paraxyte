@@ -181,3 +181,10 @@ def test_a_database_without_a_password(rule: str, severity: Severity):
 def test_a_database_account_with_all_the_power():
     assert list(look("postgres", machine(postgres_admins="shop"))) == ["shop may do everything in PostgreSQL"]
     assert "not found" in notes("postgres", machine(postgres_rules=Answer("", 127)))
+
+
+def test_root_is_already_root():
+    """Some providers write this line for root too. It gives root nothing new."""
+    assert look("accounts", machine(free_sudo="root ALL=(ALL) NOPASSWD: ALL")) == {}
+    both = "root ALL=(ALL) NOPASSWD: ALL\nada ALL=(ALL) NOPASSWD: ALL"
+    assert list(look("accounts", machine(free_sudo=both))) == ["ada can become root without a password"]
