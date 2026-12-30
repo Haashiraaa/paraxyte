@@ -19,7 +19,7 @@ def main(argv: list[str]) -> int:
     for path in saved:
         print(f"Added to the Claude desktop app, in {path}")
     if saved and is_open():
-        print("Claude is still open and can undo this. Quit it with its icon near the clock, and run this again before you open it.")
+        print("Claude is still open and can undo this. Stop it now, and then open it again:\ntaskkill.exe /F /IM claude.exe")
     elif saved:
         print("Quit Claude completely and open it again. Then ask it to check a project with Paraxyte.")
     else:
