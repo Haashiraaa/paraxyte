@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.0](https://github.com/Haashiraaa/paraxyte/compare/v0.21.1...v0.22.0) (2026-12-30)
+
+
+### Features
+
+* each issue level has its own color, also in the 3D picture ([#66](https://github.com/Haashiraaa/paraxyte/issues/66)) ([4e4776e](https://github.com/Haashiraaa/paraxyte/commit/4e4776e13b7bb6b5cdc34455cd94637ba6e827c5))
+
 ## [0.21.1](https://github.com/Haashiraaa/paraxyte/compare/v0.21.0...v0.21.1) (2026-12-30)
 
 
