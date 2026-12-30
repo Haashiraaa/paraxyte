@@ -6,6 +6,7 @@ from dataclasses import replace
 from datetime import datetime
 
 import paraxyte.explainers
+import paraxyte.inspectors
 import paraxyte.probes
 import paraxyte.reporters
 import paraxyte.sandboxes
@@ -14,14 +15,16 @@ import paraxyte.sources  # noqa: F401  (importing the kinds registers their plug
 from paraxyte.accounts.github import current_token
 from paraxyte.config.settings import Settings
 from paraxyte.engine.fix import try_fix
-from paraxyte.engine.run import check, check_server
+from paraxyte.engine.run import check, check_machine, check_server
 from paraxyte.explainers.base import Explainer
+from paraxyte.inspectors.base import Inspector
 from paraxyte.newer import advice
 from paraxyte.own import own_scanners
 from paraxyte.probes.base import Probe
 from paraxyte.sandboxes.base import Sandbox
 from paraxyte.scanners.base import Scanner
 from paraxyte.schemas import Budget, Change, FixResult, Report
+from paraxyte.servers.ssh import Ask, open_machine
 from paraxyte.servers.visit import open_server
 from paraxyte.servers.yours import is_yours
 from paraxyte.sources.base import Source
@@ -59,6 +62,15 @@ def check_live(address: str, budget: Budget, settings: Settings) -> Report:
     server = replace(server, yours=is_yours(server.url))
     now = datetime.now().astimezone()
     return check_server(server, probes, explainer, budget, PAGE_TIMEOUT, now)
+
+
+def check_inside(target: str, budget: Budget, settings: Settings, ask: Ask | None = None) -> Report:
+    """Looks at a server from the inside, over SSH. `ask` gets the password for sudo from the person."""
+    inspectors = [Inspector.from_choice(choice) for choice in settings.inspectors]
+    explainer = Explainer.from_choice(settings.explainer)
+    machine = open_machine(target, ask)
+    now = datetime.now().astimezone()
+    return check_machine(machine, inspectors, explainer, budget, PAGE_TIMEOUT, now)
 
 
 def check_fix(source: Source, target: str, changes: Sequence[Change], settings: Settings) -> FixResult:

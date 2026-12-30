@@ -9,10 +9,11 @@ from paraxyte.schemas import Finding, FixResult, Report, Severity, Skipped
 def verdict(report: Report) -> str:
     """The report in one sentence. It never says "ready" when a check did not run."""
     critical, high = report.count(Severity.CRITICAL), report.count(Severity.HIGH)
+    no = "Not safe yet" if report.inside else "Not ready to go live"
     if critical:
-        return f"Not ready to go live. Fix {plural(critical, 'critical issue')} first."
+        return f"{no}. Fix {plural(critical, 'critical issue')} first."
     if high:
-        return f"Not ready to go live. Fix {plural(high, 'serious issue')} first."
+        return f"{no}. Fix {plural(high, 'serious issue')} first."
     if report.skipped or report.unread:
         return "No serious issues found, but not everything was checked."
     return "No serious issues found."
@@ -38,6 +39,11 @@ def listed(names: Sequence[str]) -> str:
 
 def limits(report: Report) -> str:
     """What a clean report does not mean."""
+    if report.inside:
+        return (
+            "These checks read the settings of the server itself. They do not read your code or try to break in, so a "
+            "clean report is not proof that a server is safe."
+        )
     if report.live:
         return (
             "These checks look at the server from the outside, and do not try to break in. They do not read "

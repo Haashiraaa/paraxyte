@@ -58,5 +58,5 @@ that was in it**: someone may have read it already.
 - Holes that only show when someone tries them, such as SQL injection, scripts in a search box (XSS), or opening another
   person's order. [Checking the code](code.md) finds some of these.
 - Holes in server programs that hide their version, and in ones that are not on the list, such as OpenSSH.
-- Open ports, and settings and missing updates inside the server.
+- Open ports, and settings and missing updates inside the server. [Checking a server from the inside](vps.md) does that.
 - What the site does behind a login.

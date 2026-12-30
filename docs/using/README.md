@@ -24,6 +24,7 @@ Then, if you want them:
 | I want to... | Read |
 |---|---|
 | look at my running site | [Checking a site](site.md) |
+| know if my server is locked down | [Checking a server from the inside](vps.md) |
 | know if people can read and use my page | [Design and accessibility](design.md) |
 | pick a project from GitHub, also a private one | [GitHub](github.md) |
 | have the results explained in a chat | [Claude](claude.md) |
@@ -43,7 +44,8 @@ Docker is not needed. Neither is an account anywhere.
 ```
 your project ──> five scanners ──────────┐
                                          ├──> one report ──> terminal and browser
-your site ─────> six looks from outside ─┘         │
+your site ─────> six looks from outside ─┤         │
+your server ───> seven looks inside ─────┘         │
                                                    └──> Claude (optional) ──> a fix ──> tried on a copy
 ```
 
@@ -53,6 +55,7 @@ Problems that several scanners find are shown once, the most serious first.
 
 - [What it looks for in your code](code.md)
 - [Checking a site](site.md)
+- [Checking a server from the inside](vps.md)
 - [Design and accessibility](design.md)
 - [GitHub](github.md)
 - [Claude](claude.md)

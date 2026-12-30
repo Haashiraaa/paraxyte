@@ -311,6 +311,134 @@ risk = "The page looks slightly uneven, and changing a color means finding every
 fix = "Choose one of each pair, give it a name, and use the name everywhere."
 example = ":root { --ink: #222222; }"
 
+[ssh-no-password]
+problem = "This account has an empty password, and SSH accepts that."
+risk = "Anyone who knows or guesses the name of the account is in."
+fix = "Give the account a password or lock it, and take PermitEmptyPasswords out of the SSH settings."
+example = "sudo passwd -l the-account"
+
+[ssh-root-password]
+problem = "root may do everything on the server, and a password is enough to log in as root."
+risk = "Programs try passwords for root on every server, all day long. One right guess and the server is theirs."
+fix = "First log in with an SSH key as another account that can use sudo. Then run this, and keep this terminal open until a login in a second one works. The name starts with 00 because the first setting that SSH reads wins."
+example = """
+echo 'PermitRootLogin no' | sudo tee -a /etc/ssh/sshd_config.d/00-safer.conf
+sudo sshd -t && sudo systemctl reload ssh"""
+
+[ssh-root]
+problem = "root may do everything on the server, and can log in without going through another account first."
+risk = "A stolen key gives the whole server at once, and the log only says that root was there, not who."
+fix = "First make sure that another account can log in and use sudo. Then run this, and keep this terminal open until a login in a second one works."
+example = """
+echo 'PermitRootLogin no' | sudo tee -a /etc/ssh/sshd_config.d/00-safer.conf
+sudo sshd -t && sudo systemctl reload ssh"""
+
+[ssh-password]
+problem = "A password is enough to log in to the server. A key is not needed."
+risk = "Passwords can be guessed or leaked, and programs try them on every server, all day long."
+fix = "First make sure that you can log in with an SSH key (ssh-copy-id puts yours on the server). Then run this, and keep this terminal open until a login in a second one works. The name starts with 00 because the first setting that SSH reads wins."
+example = """
+printf 'PasswordAuthentication no\\nKbdInteractiveAuthentication no\\n' | sudo tee -a /etc/ssh/sshd_config.d/00-safer.conf
+sudo sshd -t && sudo systemctl reload ssh"""
+
+[no-guard]
+problem = "People can log in with a password, and nobody is shut out after many wrong ones."
+risk = "A program can go on guessing until it is right."
+fix = "Allow only keys, and then there is nothing to guess. Until then, fail2ban shuts out who keeps trying."
+example = "sudo apt install fail2ban && sudo systemctl enable --now fail2ban"
+
+[second-root]
+problem = "This account has the number 0, which makes it root under another name."
+risk = "It is a well-known way for an intruder to keep a door open, and few servers need it."
+fix = "Find out who made it. If nobody did, treat the server as broken into: change every password and key, and set it up again."
+
+[free-sudo]
+problem = "Whoever gets into this account is root right away."
+risk = "One stolen key or one hole in an app of this account gives the whole server. Many providers set it up like this."
+fix = "Give the account a password. Then take NOPASSWD out of the sudo settings with visudo, which checks for mistakes. Keep a second login open while you try."
+example = "sudo grep -rn NOPASSWD /etc/sudoers /etc/sudoers.d"
+
+[no-firewall]
+problem = "Every program that listens on the server can be reached, also one that you started by mistake."
+risk = "A database or test page that was never meant for others is found within hours."
+fix = "Close everything, and let in only what visitors and you need."
+example = "sudo ufw status verbose"
+
+[no-firewall-ipv6]
+problem = "The server also has an IPv6 address, and the firewall only guards the IPv4 one."
+risk = "Everything that the firewall closes is open over the other address."
+fix = "With ufw, set IPV6=yes in /etc/default/ufw and switch the firewall off and on. With another firewall, add the same rules for IPv6."
+example = "sudo ufw disable && sudo ufw enable"
+
+[open-port]
+problem = "Paraxyte could connect to this port from your computer. If your firewall lets in only your own address, that is fine."
+risk = "Strangers can talk to this program directly, past your site and its protections."
+fix = "If only the server itself needs it, let it listen on 127.0.0.1 in its own settings, and close the port in the firewall. If visitors need it, put it behind a web server with encryption."
+example = "sudo ss -tlnp"
+
+[wide-port]
+problem = "It accepts connections from everywhere, and only a firewall stands in between."
+risk = "One mistake in the firewall and it is open to everyone."
+fix = "If only the server itself needs it, let it listen on 127.0.0.1 in its own settings."
+example = "sudo ss -tlnp"
+
+[runs-as-root]
+problem = "An app that listens for visitors has the power to change everything on the server."
+risk = "One hole in the app gives away the whole server, instead of only the app."
+fix = "Make an account just for the app, let it own only the app's files, and name it in the app's systemd service. Behind a web server the app does not need root."
+example = """
+[Service]
+User=shop"""
+
+[updates-waiting]
+problem = "Repairs for known security holes are ready, but not installed."
+risk = "The holes are public, so programs look for servers that still have them."
+fix = "Install the updates. Your site may be away for a moment while its programs restart."
+example = "sudo apt update && sudo apt upgrade"
+
+[no-automatic-updates]
+problem = "The server does not install security updates by itself."
+risk = "It stays open to each new hole until you remember to look."
+fix = "Switch them on, and answer Yes."
+example = "sudo apt install unattended-upgrades && sudo dpkg-reconfigure -plow unattended-upgrades"
+
+[updates-not-looked-for]
+problem = "The server's list of updates is old, so it does not know what is missing."
+risk = "Known holes stay open, and this report can't name them all."
+fix = "Refresh the list and install what is waiting. Then find out why it does not happen by itself."
+example = "sudo apt update && sudo apt upgrade"
+
+[restart-needed]
+problem = "An update is installed, but the old version keeps running until the server restarts."
+risk = "The hole that the update repairs is still open."
+fix = "Restart the server at a quiet moment, after you have checked that your app starts by itself."
+example = "sudo reboot"
+
+[system-ended]
+problem = "The makers of this Linux system have stopped repairing this version for free."
+risk = "Every hole that is found from now on stays open."
+fix = "Move to a newer version. Setting up a fresh server and moving your app is often safer than upgrading the old one. Ubuntu Pro, free for a few personal servers, buys time."
+
+[open-env]
+problem = "Files like this hold passwords and keys, and every account on the server may read it."
+risk = "A hole in any other program on the server is enough to get them."
+fix = "Let only the owner of the file read it."
+example = "sudo chmod 600 .env"
+
+[database-trust]
+problem = "A rule with the word trust lets people in without asking for a password."
+risk = "They can read, change and delete everything in the database."
+fix = "Give every database account a password. Then change trust to scram-sha-256 in pg_hba.conf, and reload PostgreSQL."
+example = """
+sudo -u postgres psql -c 'SHOW hba_file'
+sudo systemctl reload postgresql"""
+
+[database-admin]
+problem = "This account has every right there is, also over other databases and files of the server."
+risk = "If your app uses it, one hole in the app gives away much more than the app's own data."
+fix = "Let the app use an account that owns only its own database, and take the power away from this one if it does not need it."
+example = "sudo -u postgres psql -c 'ALTER ROLE shop NOSUPERUSER'"
+
 [query-in-loop]
 problem = "The query is inside a loop, so 100 items mean 100 trips to the database."
 risk = "The page gets slower with every item you add, and may stop working when many people visit at once."

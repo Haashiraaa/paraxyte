@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import PurePosixPath
 from typing import Any
@@ -14,6 +14,7 @@ from paraxyte.engine.merge import merge, secret_lines
 from paraxyte.engine.snippets import read_shape, read_snippet
 from paraxyte.exceptions.errors import ParaxyteError
 from paraxyte.explainers.base import Explainer
+from paraxyte.inspectors.base import Inspector
 from paraxyte.languages import count_languages
 from paraxyte.logger import report_error
 from paraxyte.probes.base import Probe
@@ -24,6 +25,7 @@ from paraxyte.schemas import (
     Finding,
     Issue,
     Language,
+    Machine,
     Note,
     Project,
     Report,
@@ -31,7 +33,7 @@ from paraxyte.schemas import (
     Skipped,
 )
 
-Checker = Scanner | Probe
+Checker = Scanner | Probe | Inspector
 TEST_FOLDERS = ("tests", "test")
 
 
@@ -70,8 +72,24 @@ def check_server(
     now: datetime,
 ) -> Report:
     results = run_all(probes, lambda probe: probe.look(server, timeout))
+    return live_report(server.url.split("://")[1], results, explainer, budget, now)
+
+
+def check_machine(
+    machine: Machine,
+    inspectors: Sequence[Inspector],
+    explainer: Explainer,
+    budget: Budget,
+    timeout: int,
+    now: datetime,
+) -> Report:
+    results = run_all(inspectors, lambda inspector: inspector.inspect(machine, timeout))
+    return replace(live_report(machine.name, results, explainer, budget, now), inside=True)
+
+
+def live_report(name: str, results: Results, explainer: Explainer, budget: Budget, now: datetime) -> Report:
     return Report(
-        project=server.url.split("://")[1],
+        project=name,
         checked_at=now,
         budget=budget,
         issues=[to_issue(found, by, found.sample, explainer) for found, by in merge(results.findings)],

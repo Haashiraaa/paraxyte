@@ -38,6 +38,7 @@ class Settings(BaseSettings):
     scanners: list[PluginChoice] = _choices("opengrep", "bandit", "ruff", "osv", "gitleaks")
     explainer: PluginChoice = PluginChoice(name="standard")
     probes: list[PluginChoice] = _choices("encryption", "headers", "exposed", "secrets", "software", "design")
+    inspectors: list[PluginChoice] = _choices("ssh", "accounts", "firewall", "ports", "updates", "files", "postgres")
     sandbox: PluginChoice = PluginChoice(name="docker")
     reporters: list[PluginChoice] = _choices("terminal", "browser")
     github_token: SecretStr | None = Field(default=None, description="read-only, see .env.example")
