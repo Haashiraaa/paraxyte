@@ -40,6 +40,9 @@ The full report opens by itself: the list on the left, your files in 3D in the m
 the right. Pick a problem in the list, or click a file or a glowing line. Drag the picture to turn it. The numbers at the
 top show only one level.
 
+Each level has its own color: critical is orange, high yellow, medium aqua and low violet. The file in the middle takes the
+color of the problem you picked.
+
 The page works offline and asks nothing of the internet. Only Paraxyte's own script can run in it, never code from your
 project.
 

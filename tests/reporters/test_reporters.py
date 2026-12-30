@@ -146,3 +146,12 @@ def test_our_script_runs_in_a_real_browser_and_the_projects_text_does_not(tmp_pa
         assert page.locator("article:visible .place").inner_text() == "2 of 3"
         assert page.evaluate("window.evil") is None
         browser.close()
+
+
+def test_every_level_has_a_color_of_its_own():
+    """The picture reads the same ones, so it needs all of them, written as #rrggbb."""
+    screen, paper = render(make(title="A hole")).split("@media print", 1)
+    for styles in (screen, paper):
+        colors = [re.findall(rf"--{level.value}: (#[0-9a-f]{{6}});", styles) for level in Severity]
+        assert [len(found) for found in colors] == [1] * len(Severity)
+        assert len({found[0] for found in colors}) == len(Severity)

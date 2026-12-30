@@ -1,8 +1,13 @@
 // The 3D picture: every file with an issue stands on a platform, and the picked one turns to the front.
 // The page works without this script. It reads which issue is picked from the address, as the styles do.
 {
-  const COLOR = { critical: [98, 240, 223], high: [171, 139, 255], medium: [138, 156, 255], low: [182, 171, 205] };
-  const VIOLET = [140, 112, 255], AQUA = COLOR.critical, WHITE = [255, 255, 255];
+  // the colors of the levels are in the styles, so that the list and the picture always show the same one
+  const styles = getComputedStyle(document.documentElement);
+  const COLOR = Object.fromEntries(["critical", "high", "medium", "low"].map(level => {
+    const hex = styles.getPropertyValue(`--${level}`).trim();
+    return [level, [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16))];
+  }));
+  const VIOLET = [140, 112, 255], AQUA = [98, 240, 223], WHITE = [255, 255, 255];
   const RADIUS = 1.75, EDGE = 2.95, TOP = 3.27, YAW = -.55, PITCH = .24;
   const MOST = 7;               // files on the platform at once
   const FULL = Math.PI * 2;
@@ -14,6 +19,7 @@
     constructor(canvas, data, onPick) {
       Object.assign(this, data, { canvas, onPick, g: canvas.getContext("2d"), hits: [], shown: () => true });
       Object.assign(this, { yaw: YAW, home: YAW, goal: YAW, pitch: PITCH, rest: 0, since: 0, time: 0, pop: 1, at: 0, picked: 0 });
+      this.tint = AQUA;
       this.still = matchMedia("(prefers-reduced-motion: reduce)").matches;
       this.spots = clamp(this.files.length, 5, MOST);
       this.motes = Array.from({ length: 60 }, (_, i) => ({ angle: i * 2.4, radius: .4 + (i * 37 % 100) / 42, speed: .04 + (i * 53 % 100) / 1200, start: (i * 71 % 100) / 100, sprite: this.sprite(i % 2 ? AQUA : VIOLET) }));
@@ -60,8 +66,9 @@
       this.picked = issue;
       this.goal = YAW; this.rest = 0;
       this.pop = this.still ? 1 : 0;
-      if (this.still) { this.at = this.aim(); this.yaw = YAW; this.draw(); }
+      if (this.still) { this.tint = this.level(); this.at = this.aim(); this.yaw = YAW; this.draw(); }
     }
+    level() { return COLOR[this.issues[this.picked]?.severity] ?? AQUA; }
     wraps() { return this.files.length >= 5 && this.files.length <= MOST; }
 
     // the place of the picked file, going the shortest way around
@@ -73,6 +80,8 @@
     move(passed) {
       this.time += passed;
       this.pop = Math.min(1, this.pop + passed * 1.8);
+      const level = this.level();
+      this.tint = this.tint.map((part, i) => mix(part, level[i], Math.min(1, passed * 7)));
       this.at += (this.aim() - this.at) * Math.min(1, passed * 5);
       if (this.down) return;
       if (this.rest > 0) { this.rest -= passed; this.home = this.yaw; this.since = this.time; return; }
@@ -148,6 +157,9 @@
       this.g.globalAlpha = alpha; this.g.drawImage(sprite, x - radius, y - radius, radius * 2, radius * 2); this.g.globalAlpha = 1;
     }
 
+    // light added to light turns white or yellow, so what must keep its own color is painted over it
+    solid(paint) { this.g.globalCompositeOperation = "source-over"; paint(); this.g.globalCompositeOperation = "lighter"; }
+
     // ---- drawing ----
 
     draw() {
@@ -180,9 +192,9 @@
         this.fill([...top, ...this.arc(EDGE + .1, -.1, from, to, 5).reverse()], rgba(VIOLET, .28));
         this.line(top, rgba(VIOLET, .85), 1.4);
       }
-      for (let i = 0; i < 14; i++) this.fill([[0, 0, 0], ...this.arc(EDGE, 0, this.time * .5 - i * .06, this.time * .5 - i * .06 - .062, 2)], rgba(AQUA, .13 * (1 - i / 14)));
-      this.line(this.arc(.42, .02), rgba(AQUA, .9), 1.4);
-      this.fill(this.arc(.22, .02), rgba(AQUA, .5));
+      for (let i = 0; i < 14; i++) this.fill([[0, 0, 0], ...this.arc(EDGE, 0, this.time * .5 - i * .06, this.time * .5 - i * .06 - .062, 2)], rgba(this.tint, .13 * (1 - i / 14)));
+      this.line(this.arc(.42, .02), rgba(this.tint, .9), 1.4);
+      this.fill(this.arc(.22, .02), rgba(this.tint, .5));
     }
 
     dust() {
@@ -210,7 +222,7 @@
       const lift = .42 + near * .22 + (live ? Math.sin(this.time) * .03 : 0), out = RADIUS + near * .1;
       const turned = angle - this.yaw * .55, cos = Math.cos(turned), sin = Math.sin(turned);
       const put = (x, y, z) => [sin * (out + z) + cos * x, y + lift, cos * (out + z) - sin * x];
-      const color = live ? AQUA : VIOLET;
+      const color = live ? this.tint : VIOLET;
       this.fill([put(-width * .12, -lift, 0), put(width * .12, -lift, 0), put(width / 2, 0, 0), put(-width / 2, 0, 0)], rgba(color, live ? .16 : .09));
       this.line(this.arc(.2, .01, 0, FULL, 20).map(([x, y, z]) => [x + sin * out, y, z + cos * out]), rgba(color, .8), 1.3);
       this.block({ file, index, put, width, height, deep, live, power: live ? 1 : .55 + near * .35 });
@@ -220,15 +232,17 @@
       return { name: file.name, count: mine.length, x, y: Math.max(18, y), live, left: Math.min(left, right), right: Math.max(left, right) };
     }
 
-    // one file as a block of glass, with its lines on the front
+    // one file as a block of glass, with its lines on the front. The picked file has the color of the picked issue
     block({ file, index, put, width, height, deep, live, power }) {
       const g = this.g, side = z => [put(-width / 2, height, z), put(width / 2, height, z), put(width / 2, 0, z), put(-width / 2, 0, z)];
+      const edge = live ? this.tint : VIOLET, rim = live ? this.tint : [190, 172, 255], text = live ? this.tint.map(part => mix(part, 215, .45)) : [176, 160, 255];
+      const [light, middle, low] = live ? [this.tint, this.tint, this.tint] : [[140, 108, 255], [84, 84, 240], [70, 190, 240]];
       const front = side(deep / 2), back = side(-deep / 2), [a, b] = [this.point(front[0]), this.point(front[2])];
       const glass = g.createLinearGradient(a[0], a[1], b[0], b[1]);
-      glass.addColorStop(0, `rgba(140,108,255,${.3 * power})`); glass.addColorStop(.55, `rgba(84,84,240,${.13 * power})`); glass.addColorStop(1, `rgba(70,190,240,${.2 * power})`);
-      this.fill(back, `rgba(70,46,190,${.22 * power})`); this.line(back, rgba(VIOLET, .4 * power), 1, true);
-      this.walls(front, back, i => rgba(VIOLET, (i ? .24 : .42) * power));
-      for (let i = 0; i < 4; i++) this.line([front[i], back[i]], rgba(VIOLET, .8 * power), 1);
+      glass.addColorStop(0, rgba(light, .32 * power)); glass.addColorStop(.55, rgba(middle, .13 * power)); glass.addColorStop(1, rgba(low, .22 * power));
+      this.fill(back, live ? rgba(edge, .08) : `rgba(70,46,190,${.22 * power})`); this.line(back, rgba(edge, .4 * power), 1, true);
+      this.walls(front, back, i => rgba(edge, (i ? .24 : .42) * power));
+      for (let i = 0; i < 4; i++) this.line([front[i], back[i]], rgba(edge, .8 * power), 1);
 
       const step = (height - .24) / Math.max(40, file.rows.length), room = width - .24;
       const bar = (row, z) => {
@@ -238,10 +252,12 @@
       };
       file.rows.forEach(([, length], row) => {
         if (!length) return;
-        if (live) this.fill(bar(row, -deep / 2), rgba(VIOLET, .2));
-        this.fill(bar(row, deep / 2), `rgba(176,160,255,${.5 * power})`);
+        if (live) this.fill(bar(row, -deep / 2), rgba(edge, .14));
+        this.fill(bar(row, deep / 2), rgba(text, live ? .34 : .5 * power));
       });
-      this.fill(front, glass); this.line(front, `rgba(190,172,255,${.95 * power})`, 1.5, true);
+      this.fill(front, glass); if (live) this.line(front, rgba(rim, .22), 8, true);
+      const outline = () => this.line(front, rgba(rim, .95 * power), live ? 2 : 1.5, true);
+      if (live) this.solid(outline); else outline();
       if (live) this.scan(put, width, height, deep);
       this.marks(index, bar, deep, live, power);
       if (live && this.issues[this.picked].row < 0) this.line(front, rgba(COLOR[this.issues[this.picked].severity], .5), 6, true);
@@ -251,8 +267,8 @@
 
     scan(put, width, height, deep) {
       const y = height * (1 - this.time * .16 % 1), z = deep / 2;
-      this.fill([put(-width / 2, y, z), put(width / 2, y, z), put(width / 2, y, -z), put(-width / 2, y, -z)], rgba(AQUA, .28));
-      this.line([put(-width / 2, y, z), put(width / 2, y, z)], rgba(AQUA, .7), 1);
+      this.fill([put(-width / 2, y, z), put(width / 2, y, z), put(width / 2, y, -z), put(-width / 2, y, -z)], rgba(this.tint, .24));
+      this.line([put(-width / 2, y, z), put(width / 2, y, z)], rgba(this.tint, .7), 1);
     }
 
     // the lines with an issue. The picked one comes last, to lie on top of the others
@@ -274,7 +290,8 @@
       const thick = corners => corners.map(([x, y, z], i) => [x, y + (i < 2 ? .035 : -.035), z]);
       const front = thick(end);
       this.walls(thick(start), front, () => rgba(color, .34));
-      this.line(front, rgba(color, .25), 14, true); this.fill(front, "rgba(255,255,255,.95)"); this.line(front, rgba(color, 1), 2, true);
+      this.line(front, rgba(color, .35), 18, true);
+      this.solid(() => { this.fill(front, rgba(color.map(part => mix(part, 255, .18)), 1)); this.line(front, rgba(color, 1), 2.5, true); });
     }
 
     // names never lie on the picked file or on each other: the nearest ones win
@@ -316,6 +333,7 @@
   const follow = () => {
     const list = document.querySelector(".list"), row = document.querySelector(`.row-${current() + 1}`);
     scene.pick(current());
+    if (data.issues.length) document.querySelector(".details").className = `details ${data.issues[current()].severity}`;
     if (!row) return;
     document.querySelectorAll(".row").forEach(one => one.setAttribute("aria-current", one === row));
     if (list.scrollHeight > list.clientHeight + 1) list.scrollTo({ top: row.offsetTop - list.clientHeight / 2, behavior: scene.still ? "auto" : "smooth" });
