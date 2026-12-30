@@ -97,7 +97,7 @@ def list_github() -> list[str]:
 
 def need_full_path(folder: str) -> None:
     if not Path(folder).expanduser().is_absolute():
-        raise ToolError("give the full path of the folder.")
+        raise ToolError(f"give the full path of the folder, such as {Path.home() / 'shop'}.")
 
 
 def run(target: str, github: bool, budget: Budget | None) -> dict[str, Any]:
