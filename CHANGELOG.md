@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.1](https://github.com/Haashiraaa/paraxyte/compare/v0.21.0...v0.21.1) (2026-12-30)
+
+
+### Bug fixes
+
+* don't warn that root can become root without a password ([#64](https://github.com/Haashiraaa/paraxyte/issues/64)) ([2083466](https://github.com/Haashiraaa/paraxyte/commit/208346641c9acb55682ab89949d72349df5d3031))
+
 ## [0.21.0](https://github.com/Haashiraaa/paraxyte/compare/v0.20.0...v0.21.0) (2026-12-30)
 
 
