@@ -77,6 +77,7 @@ def check_server(
         issues=[to_issue(found, by, found.sample, explainer) for found, by in merge(results.findings)],
         skipped=results.skipped,
         ran=results.ran,
+        notes=results.notes,
         live=True,
     )
 

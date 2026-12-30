@@ -1,0 +1,21 @@
+# Server programs, by the name they show to visitors, and where osv.dev keeps the known holes of each. Bitnami's list
+# covers programs that are not Python packages. Python itself is left out: most of its holes are in parts that a server
+# never uses, and some are only repaired in a version that is not out yet.
+
+# Mistakes in the list. This one is about NGINX Unit, another program, and would blame every up-to-date nginx.
+wrong = ["BIT-nginx-2025-1695"]
+
+[programs]
+nginx = { ecosystem = "Bitnami", package = "nginx" }
+apache = { ecosystem = "Bitnami", package = "apache" }
+openresty = { ecosystem = "Bitnami", package = "openresty" }
+varnish = { ecosystem = "Bitnami", package = "varnish" }
+php = { ecosystem = "Bitnami", package = "php" }
+gunicorn = { ecosystem = "PyPI", package = "gunicorn" }
+werkzeug = { ecosystem = "PyPI", package = "werkzeug" }
+uvicorn = { ecosystem = "PyPI", package = "uvicorn" }
+waitress = { ecosystem = "PyPI", package = "waitress" }
+aiohttp = { ecosystem = "PyPI", package = "aiohttp" }
+tornadoserver = { ecosystem = "PyPI", package = "tornado" }
+twistedweb = { ecosystem = "PyPI", package = "twisted" }
+daphne = { ecosystem = "PyPI", package = "daphne" }

@@ -2,10 +2,11 @@
 from __future__ import annotations
 
 from abc import abstractmethod
+from collections.abc import Sequence
 from typing import ClassVar
 
 from paraxyte.plugins import Plugin
-from paraxyte.schemas import Category, Finding, Server, Severity
+from paraxyte.schemas import Category, Finding, Note, Server, Severity
 
 
 class Probe(Plugin):
@@ -19,7 +20,7 @@ class Probe(Plugin):
     checks: ClassVar[str]           # in plain words, for the report
 
     @abstractmethod
-    def look(self, server: Server, timeout: int) -> list[Finding]:
+    def look(self, server: Server, timeout: int) -> Sequence[Finding | Note]:
         """Raises ScanFailed rather than returning a result that looks clean."""
 
     def finding(self, topic: str, title: str, severity: Severity, where: str) -> Finding:

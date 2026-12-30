@@ -11,6 +11,7 @@ The scanners run on your computer. Your code is not sent to the makers of Paraxy
 | `paraxyte setup tools` | nothing but the download itself | GitHub |
 | `paraxyte setup browser` | nothing but the download itself | Playwright's download servers, run by Microsoft |
 | you check a GitHub repository | your GitHub connection, if you made one | GitHub |
+| you check a site that shows the versions of its programs | those names and versions, and not the address | osv.dev, run by Google |
 | you check a site | ordinary visits | that site, and what its page loads |
 | you use [Claude](using/claude.md) | the report, and the last lines of your tests | Anthropic |
 | you [try a fix](using/fixes.md) | names of the packages to install, and with Docker the download of a Python image | PyPI and Docker Hub |

@@ -166,6 +166,11 @@ risk = "A picture that someone uploads could be run as a script."
 fix = "Send this header with every answer. Django's SecurityMiddleware does it by itself."
 example = "X-Content-Type-Options: nosniff"
 
+[old-software]
+problem = "The list of known security holes names this version of a program that your server runs."
+risk = "Automated visitors look for such versions all day, and the way in is often described in public."
+fix = "Update the program, and switch on automatic security updates for the server."
+
 [version-shown]
 problem = "Each answer says exactly which program and version the server runs."
 risk = "When a hole in that version becomes known, your site is easy to find."

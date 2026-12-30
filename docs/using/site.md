@@ -13,9 +13,21 @@ paraxyte check --server http://localhost:8000      # one on your own computer
 | headers | Missing browser protections, cookies without `Secure` or `HttpOnly`, version numbers | Nothing |
 | exposed | `.env`, `.git`, database files, backups and debug pages that [anyone can open](../../paraxyte/probes/exposed.toml) | Your word that the site is yours |
 | secrets | [Passwords and keys](../../paraxyte/probes/secrets.toml) in the home page, its notes and the site's own scripts | Nothing |
+| software | [Server programs](../../paraxyte/probes/software.toml) with known security holes, such as an old nginx, Apache or PHP | A server that shows its versions |
 | design | Text that is hard to read, missing labels, broken pictures and more | [A browser](design.md) |
 
 A check that can't run is named in the report, and the others go on.
+
+## Old server software
+
+Many servers tell every visitor which programs they run, such as `nginx/1.18.0`. Paraxyte looks those versions up in the
+public list of known holes at [osv.dev](https://osv.dev), and says which version repairs them.
+
+**It says "may have", because a version number is not proof.** Ubuntu, Debian and others often repair a hole without
+changing the number. When the server says that it runs on one of these, the problem counts as medium. On the server itself,
+installing the system's updates settles it.
+
+A server that hides its versions can't be checked this way, and the report says so.
 
 ## Say that a site is yours
 
@@ -45,5 +57,6 @@ that was in it**: someone may have read it already.
 - A private file with a name that is not on the list.
 - Holes that only show when someone tries them, such as SQL injection, scripts in a search box (XSS), or opening another
   person's order. [Checking the code](code.md) finds some of these.
-- No list of known holes in server programs is used yet.
+- Holes in server programs that hide their version, and in ones that are not on the list, such as OpenSSH.
+- Open ports, and settings and missing updates inside the server.
 - What the site does behind a login.

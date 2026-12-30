@@ -29,7 +29,7 @@ high      The database is asked once for every item in a loop
           shop.py, line 50
 ```
 
-**A look at your running site**, the way a visitor sees it: encryption, browser protections, private files that anyone can
+**A look at your running site**, the way a visitor sees it: encryption, old server software, private files that anyone can
 open, and whether people can read and use the page.
 
 ```
