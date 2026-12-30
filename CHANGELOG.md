@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.0](https://github.com/Haashiraaa/paraxyte/compare/v0.20.0...v0.21.0) (2026-12-30)
+
+
+### Features
+
+* check how a server is locked down, from the inside over SSH ([#62](https://github.com/Haashiraaa/paraxyte/issues/62)) ([4d1ed1e](https://github.com/Haashiraaa/paraxyte/commit/4d1ed1ef2d5aa15f6ba2c83441c618e4e9f83ba4))
+
 ## [0.20.0](https://github.com/Haashiraaa/paraxyte/compare/v0.19.1...v0.20.0) (2026-12-30)
 
 
