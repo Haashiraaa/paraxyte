@@ -7,6 +7,7 @@ from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime
+from pathlib import PurePosixPath
 from typing import Any
 
 from paraxyte.engine.merge import merge, secret_lines
@@ -31,6 +32,7 @@ from paraxyte.schemas import (
 )
 
 Checker = Scanner | Probe
+TEST_FOLDERS = ("tests", "test")
 
 
 def check(
@@ -44,17 +46,18 @@ def check(
     found = count_languages(project.root)
     useful = [scanner for scanner in scanners if not scanner.languages or found.keys() & set(scanner.languages)]
     results = scan_all(project, useful, timeout)
+    counted, left_out = without_tests(results.findings)
     known = {language for scanner in useful for language in scanner.languages}
     return Report(
         project=project.name,
         checked_at=now,
         budget=budget,
-        issues=to_issues(results.findings, project, explainer),
+        issues=to_issues(counted, project, explainer),
         skipped=results.skipped,
         ran=results.ran,
-        notes=results.notes,
+        notes=[*results.notes, *left_out],
         languages=[Language(name, files, name in known) for name, files in found.items()],
-        shapes=to_shapes(results.findings, project),
+        shapes=to_shapes(counted, project),
     )
 
 
@@ -114,6 +117,19 @@ def run_one(
         report_error(f"{checker.name} failed", exc, context=f"scanning with {checker.name}")
         reason = "it failed unexpectedly. The details are in Paraxyte's error log."
     return Skipped(checker.name, checker.checks, reason)
+
+
+def without_tests(findings: list[Finding]) -> tuple[list[Finding], list[Note]]:
+    """Tests do not run on a server, so only a secret in them counts. The report says how many were left out."""
+    counted = [finding for finding in findings if finding.secret or not in_tests(finding.file)]
+    if not (left := len(merge(findings)) - len(merge(counted))):
+        return counted, []
+    problems = "1 problem in a test folder was" if left == 1 else f"{left} problems in test folders were"
+    return counted, [Note("tests", f"{problems} left out, because tests do not run on your server.")]
+
+
+def in_tests(file: str) -> bool:
+    return any(folder in TEST_FOLDERS for folder in PurePosixPath(file).parts[:-1])
 
 
 def to_issues(findings: list[Finding], project: Project, explainer: Explainer) -> list[Issue]:

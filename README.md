@@ -69,7 +69,7 @@ A report names the languages it could not check, and `paraxyte setup plugin go` 
 
 ## Try it
 
-You need Python 3.11 or newer, and [pipx](https://pipx.pypa.io):
+You need Python 3.11.4 or newer, and [pipx](https://pipx.pypa.io):
 
 ```bash
 pipx install paraxyte

@@ -24,6 +24,9 @@ def test_bandit_never_repeats_a_password(practice: Project):
 
 NO_SECRETS = """
 PASSWORD = "SMTP_PASSWORD"
+SECRET = "SHOP_GITHUB_SIGN_IN"
+APP_TOKEN = "ghu_"
+errors = {"expired_token": "the code is too old. Run it again."}
 token_url = "/oauth/token"
 token_uri = "https://example.com/oauth/token"
 password = ""
@@ -77,3 +80,18 @@ def test_ruff_reports_slow_code_and_broken_files(practice: Project):
     found = {f.file: f for f in Ruff().scan(practice, 60)}
     assert found["slow.py"].category is Category.SLOW
     assert found["broken.py"].topic == "syntax-error"
+
+
+UNPACKS = """
+import tarfile, zipfile
+def unpack(file, folder):
+    with zipfile.ZipFile(file) as archive:
+        archive.extractall(folder)
+    with tarfile.open(file) as archive:
+        archive.extractall(folder)
+"""
+
+
+def test_only_a_tar_file_can_write_outside_its_folder(practice: Project):
+    write(practice, "unpack.py", UNPACKS)
+    assert [f.line for f in Bandit().scan(practice, 60) if f.file == "unpack.py"] == [7]

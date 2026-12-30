@@ -67,3 +67,11 @@ def test_a_report_has_the_shape_of_each_file_with_an_issue(tmp_path: Path):
     (tmp_path / "app.py").write_text("x = 1\n")
     (tmp_path / "fine.py").write_text("x = 1\n")
     assert report(tmp_path, Finds()).shapes == {"app.py": [CodeLine(0, 5)]}
+
+
+def test_only_a_secret_counts_in_a_test_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    leak = finding(file="tests/keys.py", secret=True)
+    monkeypatch.setattr(Finds, "found", (FINDING, finding(file="shop/tests/a.py"), finding(file="test/b.py", line=2), leak))
+    result = report(tmp_path, Finds())
+    assert [issue.finding.file for issue in result.issues] == ["app.py", "tests/keys.py"]
+    assert result.notes[0].text.startswith("2 problems in test folders were left out")
