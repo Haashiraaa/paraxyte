@@ -1,0 +1,54 @@
+# Programs that only the server itself should talk to. Many of them trust whoever connects.
+
+[[service]]
+name = "PostgreSQL"
+port = 5432
+programs = ["postgres"]
+
+[[service]]
+name = "MySQL"
+port = 3306
+programs = ["mysqld", "mariadbd"]
+
+[[service]]
+name = "Redis"
+port = 6379
+programs = ["redis-server", "valkey-server"]
+severity = "critical"
+
+[[service]]
+name = "MongoDB"
+port = 27017
+programs = ["mongod"]
+
+[[service]]
+name = "Elasticsearch"
+port = 9200
+
+[[service]]
+name = "Memcached"
+port = 11211
+programs = ["memcached"]
+
+[[service]]
+name = "Docker's remote control"
+port = 2375
+programs = ["dockerd"]
+severity = "critical"
+
+[[service]]
+name = "RabbitMQ"
+port = 5672
+
+[[service]]
+name = "RabbitMQ's admin page"
+port = 15672
+
+[[service]]
+name = "etcd"
+port = 2379
+programs = ["etcd"]
+
+[[service]]
+name = "CouchDB"
+port = 5984

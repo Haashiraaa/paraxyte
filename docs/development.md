@@ -35,12 +35,13 @@ paraxyte/
   engine/        the core: runs the scanners, merges what they find, tries a fix on a copy
   sources/       local.py, github.py                 scanners/    opengrep, bandit, ruff, osv, gitleaks
   probes/        encryption, headers, exposed, secrets, software, design
+  inspectors/    ssh, accounts, firewall, ports, updates, files, postgres
   sandboxes/     docker.py, computer.py
   explainers/    standard.py, its words in standard.toml
   reporters/     terminal.py, browser.py, scene.py, and the page in templates/ (scene.js draws the 3D picture)
   rules/         our own rules for Opengrep
   programs/      which scanners to download, and their fingerprints
-  servers/       visits a site, and remembers which ones you said are yours
+  servers/       visits a site, remembers which ones are yours, and logs in to a server (look.sh is what it asks there)
   browser/       opens a page and measures it, with axe-core
   accounts/      the GitHub sign-in
   connector/     server.py what Claude may ask, answer.py what it gets, desktop.py adds it to the app

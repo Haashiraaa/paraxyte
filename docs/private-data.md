@@ -13,6 +13,7 @@ The scanners run on your computer. Your code is not sent to the makers of Paraxy
 | you check a GitHub repository | your GitHub connection, if you made one | GitHub |
 | you check a site that shows the versions of its programs | those names and versions, and not the address | osv.dev, run by Google |
 | you check a site | ordinary visits | that site, and what its page loads |
+| you check a [server from the inside](using/vps.md) | your own SSH login, and your `sudo` password if you give it | that server |
 | you use [Claude](using/claude.md) | the report, and the last lines of your tests | Anthropic |
 | you [try a fix](using/fixes.md) | names of the packages to install, and with Docker the download of a Python image | PyPI and Docker Hub |
 
@@ -22,6 +23,7 @@ To stop the first one, name the other scanners in your [settings](using/settings
 
 - A line of code that holds a secret is not shown, in the report or to Claude.
 - What is in an exposed file on a site is never shown or saved. The same goes for a password or key in a page's code.
+- On a server, what is in `.env` files, keys and passwords is not read. Your `sudo` password is never saved.
 - `.env` files are left out of the copies that fixes are tried on.
 
 **It can't catch everything.** A report shows lines of your code. Read it before you share it.

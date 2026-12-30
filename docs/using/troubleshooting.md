@@ -31,6 +31,12 @@ to use the one from `pipx`.
 **No browser could be started. It needs lib...**: a system library is missing, which is common on Linux and WSL. Install
 Chromium with your package manager, such as `sudo pacman -S chromium`, which brings it along.
 
+## Servers
+
+**Could not log in**: try `ssh` with the same name first. Paraxyte uses the same program, keys and settings.
+
+**It needs sudo**: run the check in a terminal and give your password on the server when it asks.
+
 ## Claude
 
 **The Claude desktop app was not found**: open the app once, so that it makes its settings folder, and run

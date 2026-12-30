@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from paraxyte import probes
+from paraxyte import inspectors, probes
 from paraxyte.explainers.standard import Standard, load_texts
 from paraxyte.probes.exposed import load_paths
 from paraxyte.scanners import bandit, ruff
@@ -30,6 +30,13 @@ def test_every_topic_a_probe_uses_has_a_text():
     named = re.findall(r'(?:finding\(|yield f?)"([a-z-]+)', code)
     assert len(named) > 8
     assert {*named, *(path.topic for path in load_paths())} <= load_texts().keys()
+
+
+def test_every_topic_an_inspector_uses_has_a_text():
+    code = "".join(path.read_text(encoding="utf-8") for path in Path(inspectors.__path__[0]).glob("*.py"))
+    named = re.findall(r'finding\(\s*f?"([a-z0-9-]+)', code)
+    assert len(named) > 20
+    assert set(named) <= load_texts().keys()
 
 
 @pytest.mark.parametrize("category", list(Category))

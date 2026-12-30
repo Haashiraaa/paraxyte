@@ -8,7 +8,7 @@
 
 **You are about to put your work out there. Find the holes before someone else does.**
 
-Paraxyte checks your code, the packages it uses and your running site. It explains each problem in plain words and says how
+Paraxyte checks your code, the packages it uses, your running site and the server under it. It explains each problem in plain words and says how
 to fix it, for free if that is your budget.
 
 ## What you get
@@ -39,6 +39,16 @@ medium    1 text hard to read against the background
           http://localhost:8899
 ```
 
+**A look inside your server** (optional), over your own SSH login: who can get in, open ports, the firewall and missing
+updates. It only reads, and gives you the commands to fix what it finds.
+
+```
+high      ada can log in with a password
+          SSH settings
+medium    39 security updates not installed
+          system updates
+```
+
 **Fixes that are tried first** (optional). Connect Claude and ask it to fix something. Paraxyte tries the fix on a copy of
 your project, with your own tests, before anyone calls it a fix:
 
@@ -56,6 +66,7 @@ It works: the problem is gone, nothing new was found, and the project's tests pa
 | Packages with known holes | Yes | Yes, from a lock file such as `package-lock.json` |
 | Security holes, bugs and slow code | Yes, and it knows Flask, Django and FastAPI best | Not yet |
 | A running site | Yes | Yes, whatever it is built with |
+| The server it runs on | Yes | Yes, on Linux |
 
 Every check is a [plug-in](https://github.com/Haashiraaa/paraxyte/blob/main/docs/plug-ins.md), so a new language is one more scanner.
 A report names the languages it could not check, and `paraxyte setup plugin go` starts a scanner of your own.
@@ -86,6 +97,7 @@ New to this? The [guide](https://github.com/Haashiraaa/paraxyte/blob/main/docs/u
 | install it and do a first check | [The guide](https://github.com/Haashiraaa/paraxyte/blob/main/docs/using/README.md) |
 | know what it looks for in my code | [Checking code](https://github.com/Haashiraaa/paraxyte/blob/main/docs/using/code.md) |
 | check a running site | [Checking a site](https://github.com/Haashiraaa/paraxyte/blob/main/docs/using/site.md) |
+| check how my server is locked down | [Checking a server](https://github.com/Haashiraaa/paraxyte/blob/main/docs/using/vps.md) |
 | check a project on GitHub | [GitHub](https://github.com/Haashiraaa/paraxyte/blob/main/docs/using/github.md) |
 | ask Claude about the results | [Claude](https://github.com/Haashiraaa/paraxyte/blob/main/docs/using/claude.md) |
 | try a fix, with or without Docker | [Trying fixes](https://github.com/Haashiraaa/paraxyte/blob/main/docs/using/fixes.md) |

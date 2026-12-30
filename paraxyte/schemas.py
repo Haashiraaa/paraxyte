@@ -85,6 +85,43 @@ class Server:
     yours: bool = False     # the person said it is theirs, or that they may check it
 
 
+@dataclass(frozen=True)
+class Answer:
+    """What one command on a server printed, and the number it ended with."""
+
+    text: str
+    code: int = 0
+
+
+@dataclass(frozen=True)
+class Machine:
+    """What a server said about itself, from the inside."""
+
+    name: str                   # as given to ssh, such as me@shop.com
+    admin: bool                 # sudo worked, so everything could be read
+    said: dict[str, Answer]     # by the names in paraxyte/servers/look.sh
+    address: str = ""           # where the internet finds it; empty when that can't be tested from here
+
+    def text(self, part: str) -> str:
+        return self.said[part].text
+
+    def lines(self, part: str) -> list[str]:
+        return [line.strip() for line in self.text(part).splitlines() if line.strip()]
+
+    def missing(self, part: str) -> bool:
+        """The program that should have answered is not on the server."""
+        return self.said[part].code == 127
+
+
+class PrivateService(BaseModel):
+    """A program that only the server itself should talk to."""
+
+    name: str
+    port: int
+    programs: list[str] = []
+    severity: Severity = Severity.HIGH
+
+
 class ExposedPath(BaseModel):
     """An address that must not work, and how to recognise it when it does."""
 
@@ -275,6 +312,7 @@ class Report:
     languages: list[Language] = field(default_factory=list)     # the most used first
     advice: list[str] = field(default_factory=list)             # what to do about the languages nobody checked
     live: bool = False
+    inside: bool = False    # a live one that was looked at from the inside
     shapes: dict[str, list[CodeLine]] = field(default_factory=dict)     # of each file with an issue
 
     @property

@@ -7,6 +7,7 @@ Every part of Paraxyte that you may want to swap is a plug-in, picked by name in
 | [source](../paraxyte/sources/base.py) | gets the project | `local`, `github` | `fetch()` |
 | [scanner](../paraxyte/scanners/base.py) | finds problems in code | `opengrep`, `bandit`, `ruff`, `osv`, `gitleaks` | `scan()` |
 | [probe](../paraxyte/probes/base.py) | looks at a running site | `encryption`, `headers`, `exposed`, `secrets`, `software`, `design` | `look()` |
+| [inspector](../paraxyte/inspectors/base.py) | judges a server from the inside | `ssh`, `accounts`, `firewall`, `ports`, `updates`, `files`, `postgres` | `inspect()` |
 | [sandbox](../paraxyte/sandboxes/base.py) | runs a project's own tests on a copy | `docker`, `computer` | `run_tests()` |
 | [explainer](../paraxyte/explainers/base.py) | says what a problem means and how to fix it | `standard` | `explain()` |
 | [reporter](../paraxyte/reporters/base.py) | shows the report | `terminal`, `browser` | `show()` |
@@ -84,5 +85,7 @@ Then try it with `paraxyte check`.
   that is how older versions know that a newer one can read it.
 - Plug-ins never import each other.
 - A probe may send what a visitor's browser could send. One that asks for more than the home page first calls `need_yes()`.
+- An inspector runs nothing on the server. What it needs is asked in [look.sh](../paraxyte/servers/look.sh), which may only
+  read.
 - The words of the `standard` explainer are in [standard.toml](../paraxyte/explainers/standard.toml), found by the topic of a
   finding (`unfinished` above).

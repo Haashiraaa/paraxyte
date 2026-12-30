@@ -10,6 +10,7 @@ docs/
     2-first-check.md        check a project and read the report
     code.md                 what it looks for in your code, and what it leaves out
     site.md                 look at a running site
+    vps.md                  look at how your server is locked down (optional)
     design.md               can people read and use the page (optional)
     github.md               check your GitHub projects (optional)
     claude.md               ask Claude about the results (optional)
