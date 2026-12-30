@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.1](https://github.com/Haashiraaa/paraxyte/compare/v0.19.0...v0.19.1) (2026-12-30)
+
+
+### Bug fixes
+
+* count a real-looking password in the code as serious ([#58](https://github.com/Haashiraaa/paraxyte/issues/58)) ([af37f05](https://github.com/Haashiraaa/paraxyte/commit/af37f05dbda529fa0434ed90cfc0a07fe03fafc4))
+
 ## [0.19.0](https://github.com/Haashiraaa/paraxyte/compare/v0.18.0...v0.19.0) (2026-12-30)
 
 
