@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.19.0](https://github.com/Haashiraaa/paraxyte/compare/v0.18.0...v0.19.0) (2026-12-30)
+
+
+### Features
+
+* connect the Claude app on Windows from WSL ([#55](https://github.com/Haashiraaa/paraxyte/issues/55)) ([27a3b2c](https://github.com/Haashiraaa/paraxyte/commit/27a3b2ce9684e954d379244535983f102234cb92))
+
+
+### Bug fixes
+
+* fewer false alarms, and leave problems in tests out of the verdict ([#56](https://github.com/Haashiraaa/paraxyte/issues/56)) ([5c96003](https://github.com/Haashiraaa/paraxyte/commit/5c9600361cda5552e861177a366c293e7c3047b6))
+
 ## [0.18.0](https://github.com/Haashiraaa/paraxyte/compare/v0.17.2...v0.18.0) (2026-12-29)
 
 
