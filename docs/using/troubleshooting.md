@@ -37,14 +37,9 @@ Chromium with your package manager, such as `sudo pacman -S chromium`, which bri
 `paraxyte setup claude` again. In WSL this needs Paraxyte 0.19 or newer, and Windows programs must be allowed to start
 from WSL, which is the default.
 
-**The app does not list `paraxyte`** under Settings, Desktop app, Local MCP servers: the app was still running and wrote its
-old settings back. Closing the window is not enough, and it can start itself again. On Windows and in WSL, run these right
-after each other, and only then open it:
-
-```bash
-paraxyte setup claude
-taskkill.exe /F /IM claude.exe
-```
+**The app does not list `paraxyte`** under Settings, Desktop app, Local MCP servers: the app was open and wrote its old
+settings back. Closing the window is not enough, because it keeps running. Run `paraxyte setup claude` again and let it
+close Claude for you.
 
 ## Trying fixes
 

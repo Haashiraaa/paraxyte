@@ -32,6 +32,10 @@ def runs_on_windows(name: str) -> bool:
     return name.encode() in answer([program("tasklist.exe"), "/nh", "/fi", f"imagename eq {name}"]).lower()
 
 
+def stop_on_windows(name: str) -> None:
+    answer([program("taskkill.exe"), "/f", "/im", name])
+
+
 def program(name: str) -> str:
     return shutil.which(name) or f"{SYSTEM}/{name}"
 

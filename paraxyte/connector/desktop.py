@@ -4,11 +4,19 @@ from __future__ import annotations
 import os
 import sys
 from pathlib import Path
+from time import sleep
 
 from haashi.utility import FileHandler
 from haashi.utility.exceptions import UtilityError
 
-from paraxyte.connector.wsl import distro, from_windows, runs_on_windows, windows_folder
+from paraxyte.connector.wsl import (
+    answer,
+    distro,
+    from_windows,
+    runs_on_windows,
+    stop_on_windows,
+    windows_folder,
+)
 from paraxyte.exceptions.errors import SettingsError
 
 FILE = "claude_desktop_config.json"
@@ -23,8 +31,32 @@ def connect_all() -> list[Path]:
 
 
 def is_open() -> bool:
-    """While the app is open it can write its old settings back over ours. Only known on Windows and in WSL."""
-    return (sys.platform == "win32" or bool(distro())) and runs_on_windows("claude.exe")
+    """While the app is open it can write its old settings back over ours. Not known on Linux itself."""
+    if sys.platform == "darwin":
+        return bool(answer(["pgrep", "-x", "Claude"]))
+    return near_windows() and runs_on_windows("claude.exe")
+
+
+def connect_closed() -> bool:
+    """Closes the app, connects it, and closes it again, because it can start itself in between.
+
+    It is stopped without a chance to save, or it would write its old settings back. False when it still did."""
+    close()
+    saved = connect_all()
+    close()
+    sleep(2)
+    return all("paraxyte" in read(path).get("mcpServers", {}) for path in saved)
+
+
+def close() -> None:
+    if near_windows():
+        stop_on_windows("claude.exe")
+    else:
+        answer(["pkill", "-9", "-x", "Claude"])
+
+
+def near_windows() -> bool:
+    return sys.platform == "win32" or bool(distro())
 
 
 def app_folders() -> list[Path]:
