@@ -4,7 +4,7 @@ import pytest
 
 from paraxyte.scanners.bandit import Bandit
 from paraxyte.scanners.ruff import Ruff
-from paraxyte.schemas import Category, Project
+from paraxyte.schemas import Category, Project, Severity
 
 SLOW_LOOP = "def f(xs):\n    out = []\n    for x in xs:\n        if x:\n            out.append(x)\n    return out\n"
 
@@ -47,6 +47,38 @@ def test_only_texts_that_can_be_a_secret_are_reported(practice: Project):
     write(practice, "keys.py", SECRETS)
     found = [(f.file, f.line) for f in Bandit().scan(practice, 60) if f.file in ("names.py", "keys.py")]
     assert found == [("keys.py", line) for line in (2, 3, 4, 5, 6)]
+
+
+PASSWORDS = """
+password = "Sup3rS3cret!9"
+token = "is not"
+SECRET_KEY = "not needed"
+def check(user, password_field="password2"):
+    return login(user, password="hunter2x")
+"""
+
+
+@pytest.mark.parametrize(("file", "serious"), [("login.py", [2, 6]), ("test_login.py", []), ("test/login.py", [])])
+def test_a_text_that_looks_like_a_real_password_is_serious(practice: Project, file: str, serious: list[int]):
+    write(practice, file, PASSWORDS)
+    found = [f for f in Bandit().scan(practice, 60) if f.file == file and f.secret]
+    assert [f.line for f in found if f.severity is Severity.HIGH] == serious
+    assert len(found) == 5
+
+
+NO_CHECK = """
+import httpx, requests
+def send(token):
+    requests.get("https://shop.test", headers={"Authorization": token}, timeout=5, verify=False)
+    httpx.get("https://shop.test", headers={"Authorization": token}, verify=False)
+    httpx.get("https://shop.test", headers={"Authorization": token})
+"""
+
+
+def test_a_request_that_trusts_any_certificate_is_serious(practice: Project):
+    write(practice, "send.py", NO_CHECK)
+    found = [f for f in Bandit().scan(practice, 60) if f.file == "send.py"]
+    assert [(f.line, f.topic, f.severity) for f in found] == [(line, "no-tls-check", Severity.HIGH) for line in (4, 5)]
 
 
 @pytest.mark.parametrize("scanner", [Bandit(), Ruff()])

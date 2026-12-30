@@ -57,6 +57,9 @@ The scanners look for patterns, and don't know what your code is for. So some of
 line first, start with critical and high, and mark a line that is fine as above. [Claude](claude.md) can read the code
 around it and tell you which ones matter.
 
+A password in Python code is high when it has both letters and digits, as real ones do. Any other text that is only named like
+a password is low, and so are the ones in test files.
+
 ## What it can't see
 
 It reads the code. It does not attack the running app, and does not test how many users it can take. Mistakes in what your

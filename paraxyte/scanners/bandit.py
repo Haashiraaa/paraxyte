@@ -30,6 +30,9 @@ NOT_A_SECRET = re.compile(
     r"|(\S+ ){4,}\S*[.!?]"         # a sentence, such as an error message
     r"|(https?:/)?/[\w./:{}-]*"    # an address or a path
 )
+# Letters and digits together, such as Summer_2026!, are what a real password has and a word in the code has not
+REAL_SECRET = re.compile(r"(?!passw(or)?d\d?$)(?=.*[A-Za-z])(?=.*\d)[^\s{}<>]{7,}", re.IGNORECASE)
+TEST_FILE = re.compile(r"(.*/)?(test/.*|test_[^/]*|[^/]*_test\.py|tests\.py|conftest\.py)")     # made-up passwords belong there
 QUOTED = re.compile(r"'(.*)'", re.DOTALL)
 OPENED = re.compile(r"(ZipFile|tarfile\.open|TarFile(?:\.open)?)\(")
 
@@ -51,16 +54,19 @@ class Bandit(Scanner):
     def _finding(self, row: dict[str, Any], project: Project) -> Finding:
         topic = TOPICS.get(row["test_id"], "security-other")
         secret = topic == "secret-in-code"
+        file = relative(row["filename"], project.root)
+        real = secret and REAL_SECRET.fullmatch(quoted(row)) and not TEST_FILE.fullmatch(file)
         # Bandit writes the password itself in its message
-        title = "Possible password written in the code" if secret else row["issue_text"]
+        kind = "A password or key is" if real else "Possible password"
+        title = f"{kind} written in the code" if secret else row["issue_text"]
         return Finding(
             scanner=self.name,
             rule=row["test_id"],
             topic=topic,
             title=title.splitlines()[0],
-            severity=Severity(row["issue_severity"].lower()),
+            severity=Severity.HIGH if real else Severity(row["issue_severity"].lower()),
             category=Category.SECURITY,
-            file=relative(row["filename"], project.root),
+            file=file,
             line=row["line_number"],
             secret=secret,
         )
@@ -71,8 +77,13 @@ def is_harmless(row: dict[str, Any]) -> bool:
         return unpacks_zip(row)
     if TOPICS.get(row["test_id"]) != "secret-in-code":
         return False
-    quoted = QUOTED.search(row["issue_text"])
-    return bool(quoted and NOT_A_SECRET.fullmatch(quoted[1]))
+    return bool(QUOTED.search(row["issue_text"]) and NOT_A_SECRET.fullmatch(quoted(row)))
+
+
+def quoted(row: dict[str, Any]) -> str:
+    """The text that Bandit takes for a password."""
+    found = QUOTED.search(row["issue_text"])
+    return found[1] if found else ""
 
 
 def unpacks_zip(row: dict[str, Any]) -> bool:
