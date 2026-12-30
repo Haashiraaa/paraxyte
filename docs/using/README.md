@@ -43,7 +43,7 @@ Docker is not needed. Neither is an account anywhere.
 ```
 your project ──> five scanners ──────────┐
                                          ├──> one report ──> terminal and browser
-your site ─────> five looks from outside ┘         │
+your site ─────> six looks from outside ─┘         │
                                                    └──> Claude (optional) ──> a fix ──> tried on a copy
 ```
 

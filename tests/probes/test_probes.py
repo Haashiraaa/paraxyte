@@ -12,7 +12,7 @@ from paraxyte.probes.base import Probe
 from paraxyte.probes.encryption import Encryption
 from paraxyte.probes.exposed import Exposed, load_paths
 from paraxyte.probes.headers import Headers
-from paraxyte.schemas import Page, Server
+from paraxyte.schemas import Finding, Page, Server
 from paraxyte.servers.visit import open_server
 from tests.servers.practice import certificate, serve, tls_server
 
@@ -36,7 +36,8 @@ BAD = [
 
 def topics(probe: Probe, address: str, yours: bool = True) -> set[str]:
     server = open_server(address)
-    return {f.topic for f in probe.look(Server(server.url, server.home, yours), 5)}
+    found = probe.look(Server(server.url, server.home, yours), 5)
+    return {f.topic for f in found if isinstance(f, Finding)}
 
 
 def test_headers_of_a_careless_site():
