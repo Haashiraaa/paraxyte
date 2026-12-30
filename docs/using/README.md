@@ -31,7 +31,7 @@ Then, if you want them:
 
 ## What you need
 
-- **Python 3.11 or newer**: `python3 --version`.
+- **Python 3.11.4 or newer**: `python3 --version`.
 - **A project or a site to check.** It knows Python best, above all Flask, Django and FastAPI. In other languages it finds
   [less](code.md#other-languages).
 - About 350 MB of disk: 110 for Paraxyte, the rest for the scanners.

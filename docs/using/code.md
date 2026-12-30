@@ -46,7 +46,8 @@ Lists in `setup.py`, or made for Poetry without its lock file, can't be read.
 ## What is left out
 
 - Folders such as `venv`, `node_modules`, `build` and `dist`.
-- `tests` folders, for Bandit and Opengrep.
+- Problems in `tests` and `test` folders, because tests do not run on your server. The report says how many there were.
+  Passwords and keys that Gitleaks finds there still count.
 - Anything in the project's `.gitignore` (Ruff) or `.gitleaksignore` (Gitleaks).
 - Lines marked `# nosec`, `# noqa`, `# nosemgrep` or `gitleaks:allow`. Use these for a problem that is not one.
 

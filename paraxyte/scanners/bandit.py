@@ -25,10 +25,13 @@ TOPICS = {
 NOT_A_SECRET = re.compile(
     r"|True|False|None"            # an empty text or a switch
     r"|(?i:bearer|basic)"          # a kind of token
-    r"|(?=(.*_)?(PASS(WORD|WD)?|PWD|TOKEN|SECRET|KEY)(_|$))[A-Z][A-Z0-9]*(_[A-Z0-9]+)+"   # a name: SMTP_PASSWORD
+    r"|(?=(.*_)?(PASS(WORD|WD)?|PWD|TOKEN|SECRET|KEY|LOGIN|SIGN_IN)(_|$))[A-Z][A-Z0-9]*(_[A-Z0-9]+)+"   # a name: SMTP_PASSWORD
+    r"|[a-z]{2,4}[_-]"             # how a kind of token starts: ghp_
+    r"|(\S+ ){4,}\S*[.!?]"         # a sentence, such as an error message
     r"|(https?:/)?/[\w./:{}-]*"    # an address or a path
 )
 QUOTED = re.compile(r"'(.*)'", re.DOTALL)
+OPENED = re.compile(r"(ZipFile|tarfile\.open|TarFile(?:\.open)?)\(")
 
 
 class Bandit(Scanner):
@@ -64,7 +67,16 @@ class Bandit(Scanner):
 
 
 def is_harmless(row: dict[str, Any]) -> bool:
+    if row["test_id"] == "B202":
+        return unpacks_zip(row)
     if TOPICS.get(row["test_id"]) != "secret-in-code":
         return False
     quoted = QUOTED.search(row["issue_text"])
     return bool(quoted and NOT_A_SECRET.fullmatch(quoted[1]))
+
+
+def unpacks_zip(row: dict[str, Any]) -> bool:
+    """Bandit takes every `extractall` for tarfile's, but zipfile already keeps files inside the folder."""
+    before = [line for line in row["code"].splitlines() if int(line.split()[0]) <= row["line_number"]]
+    opened = OPENED.findall("\n".join(before))
+    return bool(opened) and opened[-1] == "ZipFile"

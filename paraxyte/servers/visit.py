@@ -69,7 +69,7 @@ def get(url: str, timeout: float, headers: dict[str, str] | None = None, most: i
     """Certificates are not checked here: the encryption probe does, and the others still need the page."""
     sent = {"User-Agent": NAME, **(headers or {})}
     with (
-        httpx.Client(verify=False, timeout=timeout, trust_env=False) as client,
+        httpx.Client(verify=False, timeout=timeout, trust_env=False) as client,  # nosec B501
         client.stream("GET", url, headers=sent) as answer,
     ):
         body = b""
